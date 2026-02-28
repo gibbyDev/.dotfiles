@@ -76,6 +76,12 @@ extraConfig = ''
   set -g prefix C-s
   bind C-s send-prefix
 
+  # Session management keybindings
+  bind-key n new-session -d  # Create new session
+  bind-key C-n new-session   # Create and attach new session
+  bind-key C-l list-sessions # List all sessions
+  bind-key C-d kill-session  # Delete current session
+
   # Enable mouse and scrollback
   set -g mouse on
   setw -g history-limit 10000
