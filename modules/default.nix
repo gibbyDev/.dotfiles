@@ -15,5 +15,6 @@
     ./posting
     ./code
     ./fastfetch
+    ./android
   ];
 }

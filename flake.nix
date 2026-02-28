@@ -80,50 +80,50 @@
 
     devShells.${system} = {
 
-golang = pkgs.mkShell {
-  name = "golang-shell";
+      golang = pkgs.mkShell {
+        name = "golang-shell";
 
-  # -----------------------
-  # Packages
-  # -----------------------
-  buildInputs = with pkgs; [
-    go         # Golang compiler & tooling
-    git        # for cloning repos
-    curl       # fetch templates/examples
-    gnumake    # optional, for builds
-    bash       # shell utilities
-  ];
+        # -----------------------
+        # Packages
+        # -----------------------
+        buildInputs = with pkgs; [
+          go         # Golang compiler & tooling
+          git        # for cloning repos
+          curl       # fetch templates/examples
+          gnumake    # optional, for builds
+          bash       # shell utilities
+        ];
 
-  # -----------------------
-  # Shell setup
-  # -----------------------
-  shellHook = ''
-    echo ""
-    echo "🚀 Golang dev shell ready"
+        # -----------------------
+        # Shell setup
+        # -----------------------
+        shellHook = ''
+          echo ""
+          echo "🚀 Golang dev shell ready"
 
-    # Ensure GOPATH/bin is in PATH
-    export GOPATH=$HOME/go
-    export PATH=$GOPATH/bin:$PATH
+          # Ensure GOPATH/bin is in PATH
+          export GOPATH=$HOME/go
+          export PATH=$GOPATH/bin:$PATH
 
-    # Go modules enabled
-    export GO111MODULE=on
+          # Go modules enabled
+          export GO111MODULE=on
 
-    # Preinstall templ if missing
-    if [ ! -x "$GOPATH/bin/templ" ]; then
-      echo "Installing Templ..."
-      mkdir -p $GOPATH/src/github.com/evanw/templ
-      cd $GOPATH/src/github.com/evanw
-      git clone https://github.com/evanw/templ.git
-      cd templ
-      go install ./...
-      cd -
-    fi
+          # Preinstall templ if missing
+          if [ ! -x "$GOPATH/bin/templ" ]; then
+            echo "Installing Templ..."
+            mkdir -p $GOPATH/src/github.com/evanw/templ
+            cd $GOPATH/src/github.com/evanw
+            git clone https://github.com/evanw/templ.git
+            cd templ
+            go install ./...
+            cd -
+          fi
 
-    echo "Go version: $(go version)"
-    echo "Templ location: $(command -v templ || echo 'not found')"
-    echo "HTMX is front-end only: include <script src='https://unpkg.com/htmx.org@1.11.1'></script> in HTML"
-  '';
-};
+          echo "Go version: $(go version)"
+          echo "Templ location: $(command -v templ || echo 'not found')"
+          echo "HTMX is front-end only: include <script src='https://unpkg.com/htmx.org@1.11.1'></script> in HTML"
+        '';
+      };
 
 
       # -----------------------

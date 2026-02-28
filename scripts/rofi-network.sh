@@ -2,8 +2,9 @@
 
 # Simple rofi-based WiFi network manager with pywal color support
 
-# Get available WiFi networks
-networks=$(nmcli --fields SSID,SIGNAL device wifi list --rescan yes 2>/dev/null | tail -n +2 | awk '
+# Function to get WiFi networks
+get_networks() {
+    nmcli --fields SSID,SIGNAL device wifi list 2>/dev/null | tail -n +2 | awk '
 {
     ssid = $1
     signal = $2
@@ -20,7 +21,15 @@ networks=$(nmcli --fields SSID,SIGNAL device wifi list --rescan yes 2>/dev/null 
     else icon = "󰤼"
     
     printf "%s %s (%d%%)\n", icon, ssid, signal
-}' | sort -u)
+}' | sort -u
+}
+
+# Start background scan immediately
+nmcli device wifi rescan >/dev/null 2>&1 &
+SCAN_PID=$!
+
+# Get initial networks (cached from previous scan)
+networks=$(get_networks)
 
 # Add action options at the top
 menu="📶 Refresh Networks
@@ -36,6 +45,9 @@ selected=$(echo "$menu" | rofi -dmenu -theme network -p "WiFi" 2>/dev/null)
 
 case "$selected" in
     "📶 Refresh Networks")
+        # Trigger a scan and call self again after short delay
+        nmcli device wifi rescan >/dev/null 2>&1
+        sleep 1
         bash "$0"
         ;;
     "🔆 Enable WiFi")

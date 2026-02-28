@@ -3,7 +3,6 @@
 {
   imports = [ 
     ./hardware-configuration.nix # Include hardware scan results.
-    ../../modules/lightdm
   ];
 
   boot.loader.grub = {
