@@ -53,6 +53,13 @@
     '')
   ];
 
+   modules.android = {
+    enable = false;
+    enableEmulator = false;
+    apiLevel = 34;
+    enableFlutterSupport = false;
+  };
+
   home.sessionVariables = {
     SHELL = "${pkgs.zsh}/bin/zsh";
   };

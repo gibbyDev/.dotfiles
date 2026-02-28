@@ -197,6 +197,40 @@
           echo "MongoDB tools available: $(which mongo || echo 'not found')"
         '';
       };
+
+      # -----------------------
+      # Flutter dev shell
+      # -----------------------
+      flutter = pkgs.mkShell {
+        name = "flutter-shell";
+
+        buildInputs = with pkgs; [
+          flutter
+          dart
+          android-tools
+          jdk21
+          kotlin
+          gradle
+        ];
+
+        shellHook = ''
+          echo ""
+          echo "🚀 Flutter dev shell ready"
+          echo ""
+          
+          export ANDROID_HOME="$HOME/Android/Sdk"
+          export ANDROID_SDK_ROOT="$HOME/Android/Sdk"
+          
+          echo "Flutter version: $(flutter --version)"
+          echo "Dart version: $(dart --version)"
+          echo "Android tools: adb, fastboot available"
+          echo ""
+          echo "Next steps:"
+          echo "  • flutter doctor (check setup)"
+          echo "  • flutter create my_app"
+          echo "  • cd my_app && flutter run"
+        '';
+      };
     };
   };
 }
