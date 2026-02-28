@@ -35,9 +35,6 @@ in
       # Core Android command-line tools
       android-tools
       
-      # Android SDK command-line tools (for avdmanager, sdkmanager, etc.)
-      android-sdk
-      
       # Build and compilation tools
       gradle
       maven
