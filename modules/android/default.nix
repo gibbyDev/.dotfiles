@@ -28,35 +28,35 @@ in
 
   config = lib.mkIf cfg.enable {
     home.packages = with pkgs; [
-      # Core Android development tools
+      # Android Studio Full with FHS environment (recommended for NixOS)
+      # This includes SDK, emulator, and all necessary tools
+      android-studio-full
+      
+      # Core Android command-line tools
       android-tools
-      android-studio
+      
+      # Build and compilation tools
       gradle
-      
-      # Required for emulator
-      (if cfg.enableEmulator then android-studio else null)
-      
-      # Flutter SDK for app development
-      (if cfg.enableFlutterSupport then flutter else null)
-      
-      # Additional development tools
-      jdk
-      jdk21
-      kotlin
       maven
-      
-      # Build and compilation utilities
       ninja
       cmake
       gnumake
       pkg-config
       
-      # Debugging and monitoring
-      logcat
+      # Java/Kotlin development
+      jdk
+      jdk21
+      kotlin
       
-    ] ++ lib.optionals cfg.enableFlutterSupport [
-      dart
-      fvm  # Flutter Version Manager
+      # Flutter SDK for app development
+      (if cfg.enableFlutterSupport then flutter else null)
+      
+      # Flutter Version Manager
+      (if cfg.enableFlutterSupport then fvm else null)
+      
+      # Additional Android tools
+      scrcpy  # Screen sharing for Android devices
+      apksigner  # Sign APKs
     ];
 
     # Environment variables for Android development
@@ -65,23 +65,18 @@ in
       ANDROID_SDK_ROOT = "$HOME/Android/Sdk";
       ANDROID_USER_HOME = "$HOME/.android";
       JAVA_HOME = "${pkgs.jdk}/lib/openjdk";
+      # For Flutter development
+      ANDROID_JAVA_HOME = "${pkgs.jdk}";
     };
 
-    # Add Android tools to PATH
-    home.sessionPath = lib.mkIf cfg.enable [
-      "$ANDROID_SDK_ROOT/emulator"
-      "$ANDROID_SDK_ROOT/tools"
-      "$ANDROID_SDK_ROOT/tools/bin"
-      "$ANDROID_SDK_ROOT/platform-tools"
-      "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin"
-    ];
-
-    # Create a script to launch the Android emulator easily
-    home.file.".local/bin/android-emulator" = lib.mkIf cfg.enableEmulator {
+    # Create a script to launch the Android emulator
+    # Note: This works with the NixOS androidenv setup
+    home.file.".local/share/bin/android-emulator" = lib.mkIf cfg.enableEmulator {
       executable = true;
       text = ''
         #!/usr/bin/env bash
-        # Simple Android Emulator launcher script
+        # Android Emulator launcher script for NixOS
+        # Works with androidenv-provided emulator
 
         set -e
 
@@ -97,10 +92,13 @@ in
             --name "$EMULATOR_NAME" \
             --package "system-images;android-$API_LEVEL;google_apis;x86_64" \
             --device "pixel_6" \
-            --force
+            --force 2>&1 || {
+              echo "Error creating AVD. Make sure API $API_LEVEL is available."
+              exit 1
+            }
         fi
 
-        # Launch emulator
+        # Launch emulator with optimizations for NixOS
         emulator -avd "$EMULATOR_NAME" \
           -memory 2048 \
           -partition-size 4096 \
@@ -108,28 +106,59 @@ in
           -no-snapshot-load \
           -no-snapshot-save \
           -gpu auto \
+          -no-boot-anim \
           &
 
-        echo "Emulator starting in background (PID: $!)"
+        EMULATOR_PID=$!
+        echo "Emulator starting in background (PID: $EMULATOR_PID)"
         echo "Waiting for boot..."
 
         # Wait for emulator to boot
-        for i in {1..60}; do
+        for i in {1..90}; do
           if adb shell getprop sys.boot_completed 2>/dev/null | grep -q "1"; then
             echo "✓ Emulator fully booted!"
-            break
+            exit 0
           fi
           echo -n "."
           sleep 2
         done
+
+        echo ""
+        echo "⚠ Timeout waiting for emulator to boot"
+        exit 1
       '';
     };
 
-    # Optional: Add udev rules for Android devices if needed
+    # Create a setup script to initialize Android environment on first use
+    home.file.".local/share/bin/android-setup" = lib.mkIf cfg.enable {
+      executable = true;
+      text = ''
+        #!/usr/bin/env bash
+        # One-time setup script for Android development on NixOS
+
+        echo "Setting up Android development environment..."
+        echo ""
+
+        # Accept Android licenses
+        echo "Accepting Android licenses..."
+        yes | sdkmanager --licenses 2>&1 | tail -10
+
+        echo ""
+        echo "✓ Android environment setup complete!"
+        echo ""
+        echo "Next steps:"
+        echo "  1. Run: android-emulator (to create and start emulator)"
+        echo "  2. For Flutter: flutter doctor"
+        echo "  3. For Android Studio: android-studio"
+        echo ""
+      '';
+    };
+
+    # Optional: Add udev rules for Android devices
     # This allows debugging on physical devices without root
     home.file.".config/udev/rules.d/51-android.rules" = lib.mkIf cfg.enable {
       text = ''
-        # Android debug bridge
+        # Android debug bridge - allows USB debugging without sudo
         SUBSYSTEM=="usb", ATTR{idVendor}=="0bb4", MODE="0666", GROUP="adbusers"
         SUBSYSTEM=="usb", ATTR{idVendor}=="0e79", MODE="0666", GROUP="adbusers"
         SUBSYSTEM=="usb", ATTR{idVendor}=="0502", MODE="0666", GROUP="adbusers"
