@@ -35,6 +35,9 @@ in
       # Core Android command-line tools
       android-tools
       
+      # Android SDK command-line tools (for avdmanager, sdkmanager, etc.)
+      android-sdk
+      
       # Build and compilation tools
       gradle
       maven
@@ -76,7 +79,7 @@ in
       text = ''
         #!/usr/bin/env bash
         # Android Emulator launcher script for NixOS
-        # Works with androidenv-provided emulator
+        # Uses android-studio-full's built-in tools
 
         set -e
 
@@ -88,14 +91,26 @@ in
         # Check if AVD exists, if not create it
         if ! grep -q "^[^#]*name=$EMULATOR_NAME" ~/.android/avd/devices.txt 2>/dev/null; then
           echo "Creating AVD: $EMULATOR_NAME..."
-          echo "no" | avdmanager create avd \
-            --name "$EMULATOR_NAME" \
-            --package "system-images;android-$API_LEVEL;google_apis;x86_64" \
-            --device "pixel_6" \
-            --force 2>&1 || {
-              echo "Error creating AVD. Make sure API $API_LEVEL is available."
-              exit 1
-            }
+          
+          # Try using avdmanager from Android Studio
+          if command -v avdmanager &> /dev/null; then
+            echo "no" | avdmanager create avd \
+              --name "$EMULATOR_NAME" \
+              --package "system-images;android-$API_LEVEL;google_apis;x86_64" \
+              --device "pixel_6" \
+              --force 2>&1 || {
+                echo "Error: Could not create AVD"
+                echo "Try running: android-studio to set up SDK from the IDE"
+                exit 1
+              }
+          else
+            echo "Error: avdmanager not found"
+            echo "Please open Android Studio and complete the SDK setup:"
+            echo "  android-studio"
+            echo ""
+            echo "Then use SDK Manager to download system images for API $API_LEVEL"
+            exit 1
+          fi
         fi
 
         # Launch emulator with optimizations for NixOS
@@ -138,6 +153,22 @@ in
 
         echo "Setting up Android development environment..."
         echo ""
+
+        # Check if sdkmanager is available
+        if ! command -v sdkmanager &> /dev/null; then
+          echo "Warning: sdkmanager not found in PATH"
+          echo "This is normal on NixOS. You'll need to use Android Studio to manage SDKs."
+          echo ""
+          echo "Opening Android Studio for SDK setup..."
+          android-studio &
+          echo ""
+          echo "In Android Studio:"
+          echo "  1. Go to Tools → SDK Manager"
+          echo "  2. Select API levels you want to download"
+          echo "  3. Click 'Apply' and 'OK'"
+          echo "  4. Close Android Studio when done"
+          exit 0
+        fi
 
         # Accept Android licenses
         echo "Accepting Android licenses..."
