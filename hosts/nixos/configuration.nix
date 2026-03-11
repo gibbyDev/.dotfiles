@@ -170,10 +170,11 @@
     libGL
     alsa-lib
     adwaita-icon-theme
-    papirus-icon-theme
-    bibata-cursors
-    blueman
-  ];
+     papirus-icon-theme
+     bibata-cursors
+     blueman
+     chromium
+   ];
 
   # Miscellaneous Settings
   nixpkgs.config.allowUnfree = true;

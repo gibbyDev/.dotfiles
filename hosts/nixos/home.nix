@@ -76,6 +76,11 @@
       chmod +x ~/.local/share/bin/*
     '';
 
+  home.activation.setupFirefoxCalendarProfile =
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      bash ~/.local/share/bin/setup-firefox-calendar-profile.sh
+    '';
+
   home.activation.copyWallpapers =
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       mkdir -p ~/Pictures/wallpapers
