@@ -34,21 +34,22 @@
         }
       ];
 
-      dwindle = {
-        pseudotile = true;
-        preserve_split = true;
-      };
+       dwindle = {
+         pseudotile = true;
+         preserve_split = true;
+         single_window_aspect_ratio = "1 1";
+       };
 
       master.new_status = "master";
 
       general = {
         gaps_in = 2;
         gaps_out = 4;
-        border_size = 0;
+        border_size = 2;
       };
 
       decoration = {
-        rounding = 2;
+        rounding = 0;
         blur = {
           enabled = true;
           size = 6;
@@ -96,10 +97,11 @@
         "SUPER, G, togglegroup"
         "ALT, Return, fullscreen"
         "SUPER, L, exec, hyprlock"
-        "SUPER+SHIFT, F, exec, $HOME/.local/share/bin/windowpin.sh"
-        "SUPER, Backspace, exec, wlogout"
+         "SUPER+SHIFT, F, exec, $HOME/.local/share/bin/windowpin.sh"
+          "SUPER, Backspace, exec, wlogout"
+          "SUPER+CTRL+ALT, Backspace, exec, $HOME/.local/share/bin/center-window.sh"
 
-         "SUPER, T, exec, kitty"
+           "SUPER, T, exec, kitty"
          "SUPER, E, exec, kitty -e yazi"
          "SUPER, C, exec, kitty -e nvim"
          "SUPER, F, exec, firefox"
@@ -116,6 +118,8 @@
         "SUPER, B, exec, sh -c 'systemctl --user is-active waybar && systemctl --user stop waybar || systemctl --user start waybar'"
 
         "SUPER, K, exec, $HOME/.local/share/bin/keybinds_hint.sh"
+
+        "SUPER+ALT, A, exec, android-emulator"
 
         "SUPER, N, exec, swaync-client -t"
 
@@ -202,7 +206,17 @@
         "SUPER+Alt, 9, movetoworkspacesilent, 9"
         "SUPER+Alt, 0, movetoworkspacesilent, 10"
        ];
-     };
-   };
- }
+      };
+
+      extraConfig = ''
+        source = ~/.cache/wal/colors-hyprland.conf
+        
+        general {
+          col.active_border = $color4
+          col.inactive_border = $color8
+        }
+      '';
+    };
+  }
+
 

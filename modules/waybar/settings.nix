@@ -57,7 +57,7 @@
       format = "{:%H:%M}";
       tooltip = true;
       tooltip-format = "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>";
-      on-click = "xdg-open https://calendar.google.com";  # opens Google Calendar on click
+      on-click = "$HOME/.local/share/bin/open-calendar-floating.sh";
     };
 
     "hyprland/workspaces" = {

@@ -51,6 +51,8 @@
     inputs.nur.overlays.default
   ];
 
+  nixpkgs.config.android_sdk.accept_license = true;
+
   services = {
     xserver = {
       enable = true;

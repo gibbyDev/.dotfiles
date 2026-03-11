@@ -136,7 +136,7 @@ set_wallpaper() {
     # Change wallpaper using swww
     swww img "$wallpaper" --transition-type random
 
-    # Generate colors with pywal
+    # Generate colors with pywal (also generates colors-hyprland.conf via template)
     wal -i "$wallpaper"
 
     # Generate posting theme from the new pywal colors
@@ -146,6 +146,9 @@ set_wallpaper() {
     if pgrep firefox > /dev/null; then
         pywalfox update
     fi
+
+    # Reload Hyprland to apply new colors from generated config
+    hyprctl reload
 
     # Copy Waybar color scheme
     cp "$HOME/.cache/wal/colors-waybar.css" "$WAYBAR_CONFIG_DIR/colors-waybar.css"
@@ -158,12 +161,13 @@ set_wallpaper() {
 
     # Copy current wallpaper for Rofi preview
     copy_current_wallpaper "$wallpaper"
-    
-    # Symlink wallpaper for hyprlock
-    ln -sf "$wallpaper" "$HOME/.cache/hyprlock_wallpaper"
+     
+     # Symlink wallpaper for hyprlock
+     ln -sf "$wallpaper" "$HOME/.cache/hyprlock_wallpaper"
 
-    # Update hyprlock colors dynamically using hyprctl
-    update_hyprlock_colors
+     # Update hyprlock colors dynamically using hyprctl
+     update_hyprlock_colors
+
 
     # Reload swaync to apply new colors (CSS is cached until service restarts)
     systemctl --user restart swaync.service 2>/dev/null || true

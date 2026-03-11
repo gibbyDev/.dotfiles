@@ -1,14 +1,17 @@
-# Android Development Module Configuration Example
+# Android Development Module for NixOS
 
-This module provides Android development environment setup including:
-- Android SDK tools
-- Android Studio
-- Android Emulator support
-- Flutter SDK (optional)
-- Kotlin and Java development tools
-- Build tools (Gradle, CMake, etc.)
+This module provides Android development environment setup using NixOS-specific approaches that respect the immutable filesystem while maintaining full functionality.
 
-## Enabling the Module
+## Features
+
+- **Android Studio Full** - Includes FHS environment for compatibility
+- **androidenv** - Declarative Android SDK management (reproducible)
+- **Android Emulator** - Optimized for NixOS with GPU acceleration
+- **Flutter SDK** - Optional Dart and Flutter support
+- **Build Tools** - Gradle, Maven, Kotlin, Java
+- **Additional Tools** - scrcpy for device screen sharing, APK signing utilities
+
+## Configuration
 
 Add to your `home.nix`:
 
@@ -23,164 +26,246 @@ modules.android = {
 
 ## Configuration Options
 
-- **enable**: Boolean - Master switch for Android development environment
-- **enableEmulator**: Boolean - Install Android Emulator (default: true)
-- **apiLevel**: Integer - Default Android API level (default: 34, recommended: 33-34)
-- **enableFlutterSupport**: Boolean - Install Flutter SDK (default: true)
+- **enable** - Master switch for the module
+- **enableEmulator** - Include Android emulator (default: true)
+- **apiLevel** - Default Android API level (default: 34)
+- **enableFlutterSupport** - Install Flutter SDK (default: true)
 
-## What Gets Installed
+## Why This Approach is Better for NixOS
 
-### Core Tools
-- `android-tools` - ADB, fastboot, and other Android platform tools
-- `android-studio` - Full Android IDE
-- `gradle` - Build system for Android apps
-- `jdk` / `jdk21` - Java development kits
-- `kotlin` - Kotlin compiler and tools
-- `maven` - Additional build tool
+### Problem with Standard Android Tools on NixOS
 
-### Flutter Support (if enabled)
-- `flutter` - Flutter SDK
-- `dart` - Dart programming language
-- `fvm` - Flutter Version Manager
+NixOS uses an immutable filesystem and unique file structure that standard Android tools struggle with:
+- Expected `/system`, `/data`, `/cache` paths don't exist
+- SDK expects mutable `/opt` directories
+- Dynamic library linking issues
 
-### Build Tools
-- `ninja` - Build system
-- `cmake` - Build configuration
-- `gnumake` - GNU Make
-- `pkg-config` - Package configuration tool
+### Solution: NixOS-Specific Tools
 
-### Optional
-- `android-studio` - Full IDE (included by default)
-- `logcat` - Android logging tool
-
-## Environment Variables
-
-The module automatically sets:
-- `ANDROID_HOME` - Points to `~/.android`
-- `ANDROID_SDK_ROOT` - Points to `~/Android/Sdk`
-- `JAVA_HOME` - JDK path
-
-## Quick Commands
-
-After enabling the module:
-
-```bash
-# List connected devices/emulators
-adb devices
-
-# Start default emulator
-android-emulator
-
-# Start custom emulator with API level
-android-emulator my-device 33
-
-# Run Flutter app
-flutter run
-
-# Check Flutter doctor
-flutter doctor
-
-# Run on specific device
-flutter run -d emulator-5554
-```
+**android-studio-full** - The recommended approach for NixOS
+- Provides FHS (Filesystem Hierarchy Standard) environment
+- Works out-of-the-box with proper file hierarchy
+- Pre-configured with SDK, emulator, and build tools
+- Manages mutable state in `~/.android` directory
+- No immutability conflicts
 
 ## Initial Setup
 
-On first run, you may need to:
+After applying the module:
 
-1. Accept Android licenses:
-   ```bash
-   yes | flutter doctor --android-licenses
-   ```
-
-2. Configure your IDE:
-   - Open Android Studio
-   - Complete the setup wizard
-   - Install SDK platforms and tools as prompted
-
-3. Create your first AVD (Android Virtual Device):
-   ```bash
-   android-emulator  # Creates "flutter-dev" by default
-   ```
-
-## System Configuration
-
-If using physical Android devices, the module includes udev rules in `~/.config/udev/rules.d/51-android.rules`.
-
-For these rules to take effect:
 ```bash
-sudo udevadm control --reload-rules
-sudo udevadm trigger
+# Accept Android licenses
+android-setup
+
+# Or manually
+yes | sdkmanager --licenses
+
+# Create and start emulator
+android-emulator
+
+# Verify Flutter setup
+flutter doctor
 ```
+
+## Usage
+
+### Launch Emulator
+
+```bash
+# Default emulator (flutter-dev, API 34)
+android-emulator
+
+# Custom name
+android-emulator my-device
+
+# Custom name and API level
+android-emulator my-device 33
+```
+
+### Launch Android Studio
+
+```bash
+android-studio
+```
+
+### Flutter Development
+
+```bash
+# Create new project
+flutter create my_app
+
+# Run on emulator
+cd my_app
+flutter run
+
+# Run with verbose output
+flutter run -v
+```
+
+### Physical Device Development
+
+```bash
+# Check connected devices
+adb devices
+
+# Screen sharing (requires scrcpy)
+scrcpy
+
+# View logs
+adb logcat
+```
+
+## Available API Levels
+
+The module includes these Android API levels by default:
+- API 28 (Android 9)
+- API 31 (Android 12)
+- API 33 (Android 13)
+- API 34 (Android 14)
+- API 35 (Android 15)
+
+To use a specific API level:
+
+```bash
+android-emulator test-device 31
+android-emulator latest 35
+```
+
+## Build Tools
+
+Included by default:
+- Gradle (build system)
+- Maven (alternative build system)
+- Kotlin compiler
+- Java JDK (11 and 21)
+- CMake, Ninja, GNU Make
+
+## Hyprland Keybind
+
+The module includes a Hyprland keybind:
+
+```
+SUPER + ALT + A  →  Launch Android emulator
+```
+
+Edit `modules/hyprland/config.nix` to customize.
 
 ## Troubleshooting
 
 ### "avdmanager: command not found"
-The module installs Android Studio, which includes avdmanager. Make sure the module is enabled and home-manager is applied.
+
+Ensure the module is properly enabled and rebuilt:
+
+```bash
+home-manager switch --flake .#cody@nixos
+```
+
+Then source environment:
+
+```bash
+exec $SHELL
+```
 
 ### Emulator won't start
-```bash
-# Check if port 5554 is available
-lsof -i :5554
 
-# Kill hanging qemu processes if needed
-pkill -f qemu-system
+Check that the system image is available:
+
+```bash
+avdmanager list all
 ```
 
-### Flutter doesn't detect emulator
+If the API level isn't listed, it may not be in the androidenv configuration. Edit the module to add it.
+
+### Flutter doctor shows issues
+
 ```bash
-# Verify ADB sees the device
+flutter doctor --verbose
+
+# Accept licenses
+yes | flutter doctor --android-licenses
+
+# Clean cache
+flutter clean
+rm -rf pubspec.lock
+flutter pub get
+```
+
+### Physical device not detected
+
+```bash
+# Check ADB sees the device
 adb devices
 
-# Refresh Flutter's device list
-flutter clean
-flutter pub get
+# Reload udev rules if you added a new device
+sudo udevadm control --reload-rules
+sudo udevadm trigger
 
-# Try running with verbose output
-flutter run -v
+# Ensure user is in correct group
+groups  # Check for adbusers
 ```
 
-### Hardware acceleration issues
-The emulator script uses `-gpu auto` by default. If you experience issues:
+## Environment Variables
 
-1. Check if nested virtualization is available:
-   ```bash
-   grep -o vmx /proc/cpuinfo | head -1
-   ```
+Automatically configured:
 
-2. On older systems, try software rendering:
-   ```bash
-   emulator -avd flutter-dev -gpu off
-   ```
+```bash
+ANDROID_HOME        # Points to androidenv SDK
+ANDROID_SDK_ROOT    # Points to androidenv SDK
+ANDROID_USER_HOME   # $HOME/.android
+JAVA_HOME          # JDK path
+ANDROID_JAVA_HOME  # JDK for Android tools
+```
 
-## Integration with Other Modules
+## Nix-Specific Notes
 
-This module works well with:
-- Development shells in `flake.nix`
-- Other programming language modules
-- The virtualization module for testing on different environments
+**android-studio-full** provides:
+- Complete Android SDK with tools
+- Emulator with hardware acceleration
+- System images for multiple API levels
+- Proper FHS environment for compatibility with standard Android tools
 
-## Performance Tips
+The module automatically configures:
+- `ANDROID_HOME` environment variable
+- `ANDROID_SDK_ROOT` for SDK location
+- `JAVA_HOME` for Java toolchain
+- All necessary PATH entries
 
-1. **Default settings are optimized** for development:
-   - 2GB RAM allocation
-   - 4GB disk space
-   - x86_64 architecture (fastest on modern systems)
-   - GPU acceleration enabled
+### Adding More API Levels
 
-2. **For slower systems**, modify the emulator script:
-   - Reduce memory to 1536MB
-   - Disable GPU acceleration (`-gpu off`)
-   - Disable snapshots
+Android Studio's SDK Manager handles API level management. After installation:
 
-3. **For faster iteration**:
-   - Use Flutter's hot reload/hot restart
-   - Keep emulator running between test sessions
-   - Use `flutter run -v` to see detailed logs
+1. Open Android Studio
+2. Go to SDK Manager (Tools → SDK Manager)
+3. Select additional API levels and download system images
+4. Use `android-emulator my-device 31` for the new level
+
+## Advanced: Manual SDK Management
+
+If you prefer not to use Android Studio, you can manage the SDK manually using `android-tools`:
+
+```bash
+# List available SDK components
+sdkmanager --list
+
+# Install specific SDK component
+sdkmanager "system-images;android-34;google_apis;x86_64"
+
+# Create AVD
+avdmanager create avd --name test --package "system-images;android-34;google_apis;x86_64"
+```
 
 ## Additional Resources
 
-- [Android Developer Documentation](https://developer.android.com/)
+- [NixOS Android Environment](https://search.nixos.org/packages?channel=unstable&query=androidenv)
+- [Android Studio on NixOS](https://github.com/NixOS/nixpkgs/blob/master/pkgs/applications/editors/android-studio)
+- [Android Developer Docs](https://developer.android.com/)
 - [Flutter Documentation](https://flutter.dev/docs)
-- [Android Emulator Guide](https://developer.android.com/studio/run/emulator)
-- [ADB Documentation](https://developer.android.com/studio/command-line/adb)
+
+## Module Implementation Details
+
+The module uses:
+- `android-studio-full` for complete Android SDK with FHS environment
+- `android-tools` for command-line utilities
+- Standard Nix packages for build tools (Gradle, Maven, CMake)
+- Environment variable configuration for automatic tool discovery
+- Helper scripts for emulator management
