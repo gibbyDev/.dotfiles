@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
 # Setup Firefox calendar app profile with custom UI customizations
+# Dark Reader should be installed manually via about:addons
 
 PROFILE_DIR="$HOME/.mozilla/firefox/calendar-app"
 

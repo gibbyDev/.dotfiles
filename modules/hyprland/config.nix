@@ -101,7 +101,8 @@
           "SUPER, Backspace, exec, wlogout"
           "SUPER+CTRL+ALT, Backspace, exec, $HOME/.local/share/bin/center-window.sh"
 
-           "SUPER, T, exec, kitty"
+         "SUPER, T, exec, kitty"
+         "SUPER, return, exec, kitty"
          "SUPER, E, exec, kitty -e yazi"
          "SUPER, C, exec, kitty -e nvim"
          "SUPER, F, exec, firefox"
