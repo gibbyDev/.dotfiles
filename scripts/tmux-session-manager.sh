@@ -34,6 +34,69 @@ Examples:
 EOF
 }
 
+last_snapshot_sessions() {
+    local last_file="$RESURRECT_DIR/last"
+
+    if [ ! -f "$last_file" ]; then
+        return 0
+    fi
+
+    awk -F '\t' '$1 == "pane" { print $2 }' "$last_file" | sort -u
+}
+
+session_path_matches_name() {
+    local session="$1"
+    local desired_name="$2"
+    local desired_basename="$desired_name"
+    local path=""
+
+    if [[ "$desired_name" == _* ]]; then
+        desired_basename=".${desired_name#_}"
+    fi
+
+    while IFS= read -r path; do
+        [ -n "$path" ] || continue
+        if [ "$(basename "$path")" = "$desired_basename" ]; then
+            return 0
+        fi
+    done < <(tmux list-panes -t "=${session}" -F "#{pane_current_path}" 2>/dev/null)
+
+    if [ "$desired_name" = "main" ]; then
+        while IFS= read -r path; do
+            [ -n "$path" ] || continue
+            if [ "$path" = "$HOME" ]; then
+                return 0
+            fi
+        done < <(tmux list-panes -t "=${session}" -F "#{pane_current_path}" 2>/dev/null)
+    fi
+
+    return 1
+}
+
+run_resurrect_restore() {
+    local restore_script
+    restore_script="$(tmux show-options -gv @resurrect-restore-script-path 2>/dev/null || true)"
+
+    if [ -z "$restore_script" ]; then
+        echo "Error: Could not determine resurrect restore script path"
+        return 1
+    fi
+
+    tmux run-shell "$restore_script"
+}
+
+run_resurrect_save() {
+    local save_script
+    save_script="$(tmux show-options -gv @resurrect-save-script-path 2>/dev/null || true)"
+
+    if [ -z "$save_script" ]; then
+        echo "Error: Could not determine resurrect save script path"
+        return 1
+    fi
+
+    tmux run-shell "$save_script quiet"
+}
+
 save_session() {
     local session_name="$1"
     
@@ -52,8 +115,8 @@ save_session() {
         return 1
     fi
     
-    # Save session using resurrect (it will automatically save to .local/share/tmux/resurrect)
-    tmux send-keys -t "$session_name" "C-s" "s"  # Send Ctrl-s, then 's' for save
+    # Save session using resurrect script
+    run_resurrect_save
     
     echo "Saving session '$session_name'..."
     sleep 1
@@ -67,6 +130,14 @@ save_session() {
 
 restore_session() {
     local session_name="$1"
+    local bootstrap_session="__tsm_restore_bootstrap"
+    local trigger_session=""
+    local restored=0
+    local renamed=0
+    local candidate_session=""
+    local -a before_sessions=()
+    local -a after_sessions=()
+    local -a new_sessions=()
     
     if [ -z "$session_name" ]; then
         echo "Error: Session name required"
@@ -74,13 +145,122 @@ restore_session() {
         return 1
     fi
     
-    # Use continuum/resurrect to restore
-    echo "Restoring session '$session_name'..."
-    
-    # Trigger continuum restore
-    tmux send-keys -t "$session_name" "C-s" "r" 2>/dev/null || true
-    
-    echo "Session '$session_name' restored"
+    # Use resurrect to restore the most recent snapshot.
+    # A target session might not currently exist, so trigger restore from any live session.
+    echo "Restoring session '$session_name' from latest resurrect save..."
+
+    while IFS= read -r session; do
+        [ -n "$session" ] && before_sessions+=("$session")
+    done < <(tmux list-sessions -F "#{session_name}" 2>/dev/null || true)
+
+    if ! tmux list-sessions >/dev/null 2>&1; then
+        tmux new-session -d -s "$bootstrap_session"
+        trigger_session="$bootstrap_session"
+    else
+        while IFS= read -r session; do
+            if [ -n "$session" ]; then
+                trigger_session="$session"
+                break
+            fi
+        done < <(tmux list-sessions -F "#{session_name}" 2>/dev/null)
+    fi
+
+    if [ -z "$trigger_session" ]; then
+        echo "Error: Could not find a tmux session to trigger restore"
+        return 1
+    fi
+
+    run_resurrect_restore
+
+    for _ in $(seq 1 20); do
+        if tmux has-session -t "$session_name" 2>/dev/null; then
+            restored=1
+            break
+        fi
+        sleep 0.25
+    done
+
+    while IFS= read -r session; do
+        [ -n "$session" ] && after_sessions+=("$session")
+    done < <(tmux list-sessions -F "#{session_name}" 2>/dev/null || true)
+
+    if [ "$restored" -eq 0 ]; then
+        for session in "${after_sessions[@]}"; do
+            local existed=0
+            for before in "${before_sessions[@]}"; do
+                if [ "$session" = "$before" ]; then
+                    existed=1
+                    break
+                fi
+            done
+            if [ "$existed" -eq 0 ]; then
+                new_sessions+=("$session")
+            fi
+        done
+
+        # Give resurrect a moment to fully materialize pane paths before matching.
+        for _ in $(seq 1 20); do
+            candidate_session=""
+
+            for session in "${new_sessions[@]}"; do
+                if session_path_matches_name "$session" "$session_name"; then
+                    candidate_session="$session"
+                    break
+                fi
+            done
+
+            # If no brand-new session matched, fall back to any current session.
+            # This handles cases where restore reused existing numeric sessions.
+            if [ -z "$candidate_session" ]; then
+                for session in "${after_sessions[@]}"; do
+                    if [ "$session" = "$session_name" ]; then
+                        continue
+                    fi
+                    if session_path_matches_name "$session" "$session_name"; then
+                        candidate_session="$session"
+                        break
+                    fi
+                done
+            fi
+
+            if [ -n "$candidate_session" ]; then
+                break
+            fi
+
+            sleep 0.25
+        done
+
+        if [ -z "$candidate_session" ] && [ "${#new_sessions[@]}" -eq 1 ]; then
+            candidate_session="${new_sessions[0]}"
+        fi
+
+        if [ -n "$candidate_session" ] && ! tmux has-session -t "$session_name" 2>/dev/null; then
+            tmux rename-session -t "=${candidate_session}" "$session_name"
+            restored=1
+            renamed=1
+        fi
+    fi
+
+    if [ "$trigger_session" = "$bootstrap_session" ] && tmux has-session -t "$bootstrap_session" 2>/dev/null; then
+        tmux kill-session -t "$bootstrap_session" 2>/dev/null || true
+    fi
+
+    if [ "$restored" -eq 1 ]; then
+        if [ "$renamed" -eq 1 ]; then
+            echo "Session '$session_name' restored by renaming '$candidate_session'"
+        else
+            echo "Session '$session_name' restored and available"
+        fi
+    else
+        local snapshot_sessions
+        snapshot_sessions="$(last_snapshot_sessions | tr '\n' ' ' | sed 's/[[:space:]]*$//')"
+        if [ -n "$snapshot_sessions" ]; then
+            echo "Restore was triggered, but '$session_name' was not found in the latest snapshot (contains: $snapshot_sessions)"
+        else
+            echo "Restore was triggered, but '$session_name' was not found and no snapshot sessions were detected"
+        fi
+        return 1
+    fi
 }
 
 create_session() {
@@ -95,22 +275,32 @@ create_session() {
     # Check if session already exists
     if tmux has-session -t "$session_name" 2>/dev/null; then
         echo "Session '$session_name' already exists, attaching..."
-        tmux attach-session -t "$session_name"
+        tmux attach-session -t "=${session_name}"
     else
         echo "Creating new session '$session_name'..."
         tmux new-session -d -s "$session_name"
         tmux send-keys -t "$session_name" "# Session: $session_name" Enter
         echo "Session '$session_name' created"
-        tmux attach-session -t "$session_name"
+        tmux attach-session -t "=${session_name}"
     fi
 }
 
 list_sessions() {
     echo "Available tmux sessions:"
     tmux list-sessions -F "#{session_name}: #{session_windows} windows" 2>/dev/null || echo "No tmux sessions found"
+
+    echo ""
+    echo "Session names in latest resurrect snapshot:"
+    local snapshot_sessions
+    snapshot_sessions="$(last_snapshot_sessions)"
+    if [ -n "$snapshot_sessions" ]; then
+        echo "$snapshot_sessions"
+    else
+        echo "No resurrect snapshot found"
+    fi
     
     echo ""
-    echo "Saved session configurations:"
+    echo "Saved session labels (local backups):"
     if [ -d "$SESSION_DIR" ]; then
         ls -1 "$SESSION_DIR" 2>/dev/null | sed 's/.state$//' | sort | uniq || echo "No saved sessions"
     else
@@ -128,7 +318,7 @@ delete_session() {
     
     # Kill the tmux session if it exists
     if tmux has-session -t "$session_name" 2>/dev/null; then
-        tmux kill-session -t "$session_name"
+        tmux kill-session -t "=${session_name}"
         echo "Killed tmux session '$session_name'"
     fi
     
@@ -138,10 +328,36 @@ delete_session() {
 }
 
 restore_all_sessions() {
-    echo "Restoring all saved sessions..."
-    # This relies on continuum's restore feature
-    # Simply restart tmux and continuum will handle restoration
-    echo "To restore all sessions, restart tmux or use continuum's auto-restore"
+    local bootstrap_session="__tsm_restore_bootstrap"
+    local trigger_session=""
+
+    echo "Restoring all sessions from latest resurrect save..."
+
+    if ! tmux list-sessions >/dev/null 2>&1; then
+        tmux new-session -d -s "$bootstrap_session"
+        trigger_session="$bootstrap_session"
+    else
+        while IFS= read -r session; do
+            if [ -n "$session" ]; then
+                trigger_session="$session"
+                break
+            fi
+        done < <(tmux list-sessions -F "#{session_name}" 2>/dev/null)
+    fi
+
+    if [ -z "$trigger_session" ]; then
+        echo "Error: Could not find a tmux session to trigger restore"
+        return 1
+    fi
+
+    run_resurrect_restore
+    sleep 1
+
+    if [ "$trigger_session" = "$bootstrap_session" ] && tmux has-session -t "$bootstrap_session" 2>/dev/null; then
+        tmux kill-session -t "=${bootstrap_session}" 2>/dev/null || true
+    fi
+
+    echo "Restore triggered for all sessions"
 }
 
 auto_save() {

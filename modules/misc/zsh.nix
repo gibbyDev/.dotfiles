@@ -25,13 +25,23 @@
       op = lib.mkDefault "opencode .";
       ff = lib.mkDefault "fastfetch";
       gs = lib.mkDefault "git status";
+      gc = lib.mkDefault "git commit -m";
+      gp = lib.mkDefault "git push -u origin";
+      tsm = lib.mkDefault "tmux-session-manager";
+      # rgi = lib.mkDefault ''
+      #   rg --color=always --line-number --no-heading --smart-case . |
+      #   fzf --ansi --delimiter : \
+      #     --preview "bat --style=full --color=always --highlight-line {2} {1}" \
+      #     --preview-window "~4,+{2}+4/3,<80(up)"
+      # '';
       rgi = lib.mkDefault ''
-        rg --color=always --line-number --no-heading --smart-case . |
-        fzf --ansi --delimiter : \
-          --preview "bat --style=full --color=always --highlight-line {2} {1}" \
-          --preview-window "~4,+{2}+4/3,<80(up)"
+          rg --color=always --line-number --no-heading --smart-case . |
+  fzf --ansi --delimiter : \
+    --preview "bat --style=full --color=always --highlight-line {2} {1}" \
+    --preview-window "~4,+{2}+4/3,<80(up)" \
+    --bind "enter:become(nvim +{2} {1})"
       '';
-      hmr = lib.mkDefault "home-manager switch --flake .";
+      hmr = lib.mkDefault "sudo nixos-rebuild switch --flake .#$(hostname)";
       snr = lib.mkDefault "sudo nixos-rebuild switch --flake .";
       ncg = "nix-collect-garbage --delete-old && sudo nix-collect-garbage -d && sudo /run/current-system/bin/switch-to-configuration boot";
       reload = lib.mkDefault "exec zsh";
@@ -56,4 +66,3 @@
     zsh-syntax-highlighting
   ];
 }
-

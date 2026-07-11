@@ -8,7 +8,7 @@
         "${pkgs.swww}/bin/swww-daemon &"
         "networkmanagerapplet --indicator &"
         "$HOME/.local/share/bin/set-wallpaper.sh &"
-        "${pkgs.stash}/bin/stash watch &"
+        "${pkgs.procps}/bin/pkill -f '/bin/stash watch' || true"
         "${pkgs.pyprland}/bin/pypr &"
       ];
 
@@ -113,7 +113,7 @@
         "SUPER, Tab, exec, pkill -x rofi || $HOME/.local/share/bin/rofilaunch.sh w"
         "SUPER+SHIFT, E, exec, pkill -x rofi || $HOME/.local/share/bin/rofilaunch.sh f"
 
-        "SUPER, V, exec, cliphist list | rofi -dmenu | cliphist decode | wl-copy"
+        "SUPER, V, exec, $HOME/.dotfiles/scripts/cliphist-paste.sh"
         "CTRL SHIFT, ESCAPE, exec, kitty -e btop -t"
 
         "SUPER, B, exec, sh -c 'systemctl --user is-active waybar && systemctl --user stop waybar || systemctl --user start waybar'"
@@ -218,6 +218,19 @@
         }
       '';
     };
-  }
+  systemd.user.services.cliphist-watcher = {
+    Unit = {
+      Description = "Wayland clipboard watcher for cliphist";
+      PartOf = [ "hyprland-session.target" ];
+      After = [ "hyprland-session.target" ];
+    };
 
+    Service = {
+      ExecStart = "/run/current-system/sw/bin/wl-paste --watch /run/current-system/sw/bin/cliphist store";
+      Restart = "always";
+      RestartSec = 1;
+    };
 
+    Install.WantedBy = [ "hyprland-session.target" ];
+  };
+}

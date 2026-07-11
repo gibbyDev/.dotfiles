@@ -34,6 +34,7 @@
       "alt+2" = "goto_tab 2";
       "alt+3" = "goto_tab 3";
       "alt+4" = "goto_tab 4";
+      "ctrl+v" = "paste_from_clipboard";
 
       "ctrl+shift+left" = "no_op";
       "ctrl+shift+right" = "no_op";
@@ -43,9 +44,11 @@
       export QT_QPA_PLATFORMTHEME=qt5ct
       export QT_STYLE_OVERRIDE=kvantum
 
+      mouse_map right press ungrabbed paste_from_clipboard
+      mouse_map right press grabbed paste_from_clipboard
+
       # Load pywal colors if they exist
       include ~/.cache/wal/colors-kitty.conf
     '';
   };
 }
-

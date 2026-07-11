@@ -30,8 +30,8 @@
     opener = {
       edit = [
         {
-          run = ''"nvim" "$@"'';
-          desc = "$EDITOR";
+          run = ''nvim "$@"'';
+          desc = "nvim";
           block = true;
           for = "unix";
         }

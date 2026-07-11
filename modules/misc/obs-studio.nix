@@ -24,4 +24,12 @@
       FilenameFormatting=%CCYY-%MM-%DD %HH-%mm-%SS
     '';
   };
+
+  # Also set the global OBS settings to use Videos directory
+  home.file.".config/obs-studio/global.ini" = {
+    text = ''
+      [General]
+      RecordPath=${config.home.homeDirectory}/Videos
+    '';
+  };
 }

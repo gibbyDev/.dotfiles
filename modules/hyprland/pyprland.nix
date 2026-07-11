@@ -10,7 +10,7 @@ animation = "fromTop"
 command = "kitty --class floating-term"
 class = "floating-term"
 size = "60% 60%"
-position = ""
+position = "center"
 on_open = "move cursor 0 0"
 lazy = true
   '';

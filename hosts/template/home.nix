@@ -67,6 +67,9 @@
       rm -rf ~/.local/share/bin/*
       cp -r ${../../scripts}/* ~/.local/share/bin/
       chmod +x ~/.local/share/bin/*
+      if [ -x ~/.local/share/bin/tmux-session-manager.sh ] && [ ! -e ~/.local/share/bin/tmux-session-manager ]; then
+        ln -s ~/.local/share/bin/tmux-session-manager.sh ~/.local/share/bin/tmux-session-manager
+      fi
     '';
 
   home.activation.copyWallpapers =
@@ -83,4 +86,3 @@
     # ...any other preferences
   '';
 }
-

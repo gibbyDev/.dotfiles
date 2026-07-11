@@ -16,6 +16,7 @@
   networking = {
     hostName = "nixos";
     networkmanager.enable = true; # Enable NetworkManager
+    nameservers = ["192.168.1.2"];
   };
 
   time.timeZone = "America/Detroit";
@@ -62,6 +63,8 @@
       };
     };
 
+    tailscale.enable = true;
+
     displayManager.defaultSession = "hyprland";
 
     pipewire = {
@@ -71,6 +74,8 @@
       pulse.enable = true;
       jack.enable = true;
     };
+
+    resolved.enable = false;
 
     blueman.enable = true;
   };
@@ -131,7 +136,10 @@
     xcolor
     adb-sync
     wl-clipboard
+    cliphist
+    wtype
     nwg-look
+    tailscale
     libsForQt5.qt5.qtgraphicaleffects
     linuxPackages.v4l2loopback # Kernel module for virtual webcam
     alsa-utils # Audio support
@@ -161,6 +169,7 @@
     hyprshade
     unityhub
     pkg-config
+    mkinitcpio-nfs-utils
     xorg.libX11
     xorg.libXcursor
     xorg.libXrandr
@@ -174,6 +183,18 @@
      bibata-cursors
      blueman
      chromium
+    gns3-gui
+    gns3-server
+    openvpn
+     bind
+     iproute2
+     iputils
+     traceroute
+     mtr
+     tcpdump
+     smassh
+      pandoc
+      tectonic
    ];
 
   # Miscellaneous Settings
@@ -183,4 +204,3 @@
   # System State Version
   system.stateVersion = "25.11";
 }
-

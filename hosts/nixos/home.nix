@@ -39,6 +39,13 @@
     air
     pywal
     bat
+    # go_1_24
+    # go-tools
+    # Protocol buffers
+    # protobuf
+    # Go protoc plugins
+    # protoc-gen-go
+    # protoc-gen-go-grpc
     cava
     w3m
     nwg-displays
@@ -53,7 +60,7 @@
     '')
   ];
 
-   modules.android = {
+  modules.android = {
     enable = false;
     enableEmulator = false;
     apiLevel = 34;
@@ -74,6 +81,9 @@
       rm -rf ~/.local/share/bin/*
       cp -r ${../../scripts}/* ~/.local/share/bin/
       chmod +x ~/.local/share/bin/*
+      if [ -x ~/.local/share/bin/tmux-session-manager.sh ] && [ ! -e ~/.local/share/bin/tmux-session-manager ]; then
+        ln -s ~/.local/share/bin/tmux-session-manager.sh ~/.local/share/bin/tmux-session-manager
+      fi
     '';
 
   home.activation.setupFirefoxCalendarProfile =
@@ -87,12 +97,4 @@
       rm -rf ~/Pictures/wallpapers/*
       cp -r ${../../wallpapers}/* ~/Pictures/wallpapers/
     '';
-
-  home.file.".config/lsd/colors.yaml".text = ''
-    date: "white"
-    user: "white"
-    group: "white"
-    # ...any other preferences
-  '';
 }
-

@@ -21,16 +21,15 @@ in
                   { name = "GitHub"; url = "https://github.com/gibbyDev"; }
                   { name = "ChatGPT"; url = "https://chatgpt.com"; }
                   { name = "Hostinger"; url = "https://hostinger.com"; }
-                  { name = "NixOS"; url = "https://nixos.org"; }
-                  { name = "Servers"; bookmarks = [ { name = "8080"; url = "https://localhost:8080"; } { name = "3000"; url = "https://localhost:3000"; } { name = "5000"; url = "https://localhost:5000"; } ]; }
+                  { name = "UpWork"; url = "https://www.upwork.com/nx/find-work/best-matches"; }
+                  { name = "Servers"; bookmarks = [ { name = "8080"; url = "http://localhost:8080"; } { name = "3000"; url = "http://localhost:3000"; } { name = "5000"; url = "http://localhost:5000"; } ]; }
                 ];
               }
               {
-                name = "Servers";
+                name = "Personal";
                 bookmarks = [
-                  { name = "8080"; url = "https://localhost:8080"; }
-                  { name = "3000"; url = "https://localhost:3000"; }
-                  { name = "5000"; url = "https://localhost:5000"; }
+                  { name = "Dropbox"; url = "https://www.dropbox.com/home"; }
+                  { name = "Betterhelp"; url = "https://www.betterhelp.com/"; }
                 ];
               }
 

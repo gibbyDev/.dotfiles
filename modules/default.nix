@@ -16,5 +16,6 @@
     ./code
     ./fastfetch
     ./android
+    ./vpn
   ];
 }
