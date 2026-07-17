@@ -28,12 +28,7 @@
       gc = lib.mkDefault "git commit -m";
       gp = lib.mkDefault "git push -u origin";
       tsm = lib.mkDefault "tmux-session-manager";
-      # rgi = lib.mkDefault ''
-      #   rg --color=always --line-number --no-heading --smart-case . |
-      #   fzf --ansi --delimiter : \
-      #     --preview "bat --style=full --color=always --highlight-line {2} {1}" \
-      #     --preview-window "~4,+{2}+4/3,<80(up)"
-      # '';
+      vpn = lib.mkDefault "sudo openvpn --config";
       rgi = lib.mkDefault ''
           rg --color=always --line-number --no-heading --smart-case . |
   fzf --ansi --delimiter : \
