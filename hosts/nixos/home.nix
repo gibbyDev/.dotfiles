@@ -39,6 +39,8 @@
     air
     pywal
     bat
+    poppler
+    python3Packages.markitdown
     # go_1_24
     # go-tools
     # Protocol buffers

@@ -13,5 +13,6 @@
     ./spotify.nix
     ./zsh.nix
     ./zoxide.nix
+    ./work.nix
   ];
 }

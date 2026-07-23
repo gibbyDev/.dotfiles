@@ -4,7 +4,7 @@
   home.packages = with pkgs; [
     # Microsoft
     powershell
-    azure-cli
+    # azure-cli
     microsoft-edge
     teams-for-linux
 
@@ -16,20 +16,12 @@
     wireshark
     nmap
     dig
-    bind
     tcpdump
-    openssl
-    curl
-    wget
 
     # JSON/API tools
-    jq
-    yq
 
     # Misc
-    unzip
-    zip
-    git
+    corecontact
   ];
 
   programs.chromium = {
