@@ -1,6 +1,10 @@
 { pkgs, ... }:
 
 {
+  xdg.mimeApps.defaultApplications = {
+    "x-scheme-handler/ccp" = [ "corecontact.desktop" ];
+  };
+
   home.packages = with pkgs; [
     # Microsoft
     powershell
