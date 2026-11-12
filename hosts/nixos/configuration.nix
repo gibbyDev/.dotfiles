@@ -37,6 +37,15 @@
   };
 
   programs.zsh.enable = true;
+  
+  programs.ssh.extraConfig = ''
+    Host forgejo
+      Hostname 192.168.1.140
+      User git
+      IdentityFile ~/.ssh/id_ed25519
+      IdentitiesOnly yes
+  '';
+
 
   users.users.cody = {
     isNormalUser = true;
@@ -56,8 +65,12 @@
 
   services = {
     xserver = {
+      videoDrivers = [ "modesetting" ];
       enable = true;
       xkb.layout = "us";
+      displayManager.sessionCommands = ''
+        ${pkgs.xrandr}/bin/xrandr --setprovideroutputsource 1 0
+      '';
       displayManager.lightdm = {
         enable = true;
       };
@@ -78,6 +91,13 @@
     resolved.enable = false;
 
     blueman.enable = true;
+
+    udev.packages = [
+      (pkgs.displaylink.override {
+        evdi = config.boot.kernelPackages.evdi;
+      })
+    ];
+
   };
 
 
@@ -100,7 +120,33 @@
     "kvm"
     "kvm-intel"
     "v4l2loopback"
+    "evdi"
   ];
+
+  boot.extraModulePackages = [ config.boot.kernelPackages.evdi ];
+
+  environment.etc."X11/xorg.conf.d/40-displaylink.conf".text = ''
+    Section "OutputClass"
+      Identifier  "DisplayLink"
+      MatchDriver "evdi"
+      Driver      "modesetting"
+      Option      "TearFree" "true"
+      Option      "AccelMethod" "none"
+    EndSection
+  '';
+
+  systemd.services.dlm = {
+    description = "DisplayLink Manager Service";
+    after = [ "display-manager.service" ];
+    conflicts = [ "getty@tty7.service" ];
+
+    serviceConfig = {
+      ExecStart = "${pkgs.displaylink.override { evdi = config.boot.kernelPackages.evdi; }}/bin/DisplayLinkManager";
+      Restart = "always";
+      RestartSec = 5;
+      LogsDirectory = "displaylink";
+    };
+  };
 
   fonts = {
     fontconfig.enable = true;

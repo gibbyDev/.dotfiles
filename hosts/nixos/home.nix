@@ -15,6 +15,8 @@
     kitty
     screenkey
     docker
+    opencode
+    opencode-desktop
     tree
     ffmpeg
     tilt
@@ -24,7 +26,6 @@
     fzf
     lsd
     lazygit
-    opencode
     neofetch
     fastfetch
     tree

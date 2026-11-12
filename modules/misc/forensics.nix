@@ -1,7 +1,7 @@
 { pkgs, lib, ... }:
 
 let
-  pkgIfExists = name: lib.optionals (builtins.hasAttr name pkgs) [ builtins.getAttr name pkgs ];
+  pkgIfExists = name: lib.optionals (builtins.hasAttr name pkgs) [ (builtins.getAttr name pkgs) ];
 in
 {
   home.packages =

@@ -8,6 +8,8 @@
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     nur.url = "github:nix-community/NUR";
     stash.url = "github:NotAShelf/stash";
+    claude-desktop.url = "github:aaddrick/claude-desktop-debian";
+    claude-code.url = "github:ryoppippi/nix-claude-code";
   };
 
   outputs = { self, nixpkgs, nixpkgs-stable, home-manager, nur, ... }@inputs:

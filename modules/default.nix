@@ -7,13 +7,14 @@
     ./tmux
     ./misc
     ./swaync
-    # ./opencode
+    ./opencode
     ./waybar
     ./wlogout
     ./yazi
     ./nvim
     ./posting
     ./code
+    ./claude
     ./fastfetch
     ./android
   ];
