@@ -110,7 +110,6 @@
         "SUPER, E, exec, kitty -e yazi"
         "SUPER, C, exec, kitty -e nvim"
         "SUPER, F, exec, firefox"
-        "SUPER+SHIFT, O, exec, corecontact"
         "SUPER+ALT, T, exec, pypr toggle term"
 
         "SUPER, A, exec, pkill -x rofi || $HOME/.local/share/bin/rofilaunch.sh d"

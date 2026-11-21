@@ -104,7 +104,6 @@ key at `/var/lib/sops-nix/key.txt` first, see [secrets/README.md](secrets/README
 ├── system/             # NixOS config shared by all hosts (users, ssh, desktop, ...)
 ├── modules/            # Home Manager modules (kitty, hyprland, zsh, ...)
 ├── overlays/
-├── pkgs/               # custom packages
 ├── secrets/            # sops-encrypted passwords + SSH key (see secrets/README.md)
 ├── scripts/
 └── wallpapers/

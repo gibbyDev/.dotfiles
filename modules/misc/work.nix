@@ -16,7 +16,6 @@
       dig
       tcpdump
 
-      corecontact
     ];
 
     sessionVariables.BROWSER = "microsoft-edge";
@@ -28,5 +27,4 @@
     package = pkgs.microsoft-edge;
   };
 
-  xdg.mimeApps.defaultApplications."x-scheme-handler/ccp" = [ "corecontact.desktop" ];
 }
