@@ -1,8 +1,4 @@
-{
-  config,
-  lib,
-  ...
-}: {
+_: {
   programs.hyprlock = {
     enable = true;
     settings = {
@@ -33,22 +29,22 @@
           halign = "center";
           valign = "center";
         }
-       ];
-       label = [
-         {
-           # Media player information
-           monitor = "";
-           text = "cmd[update:1000] $HOME/.local/share/bin/media-player-info.sh";
-           text_align = "center";
-           font_size = 12;
-           font_family = "Monospace";
-           position = "0, 100";
-           halign = "center";
-           valign = "center";
-           color = "rgb(205, 188, 187)";
-         }
-       ];
-       input-field = [
+      ];
+      label = [
+        {
+          # Media player information
+          monitor = "";
+          text = "cmd[update:1000] $HOME/.local/share/bin/media-player-info.sh";
+          text_align = "center";
+          font_size = 12;
+          font_family = "Monospace";
+          position = "0, 100";
+          halign = "center";
+          valign = "center";
+          color = "rgb(205, 188, 187)";
+        }
+      ];
+      input-field = [
         {
           size = "200, 50";
           position = "0, -80";

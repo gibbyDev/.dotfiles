@@ -1,4 +1,3 @@
-{ inputs, ... }: 
 {
-  imports = [ (import ./firefox.nix) ];
+  imports = [ ./firefox.nix ];
 }

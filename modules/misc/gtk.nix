@@ -1,4 +1,9 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 let
   cacheDir = config.xdg.cacheHome;
@@ -41,6 +46,8 @@ in
       @import url("file://${cacheDir}/wal/colors.css");
     '';
 
+    gtk4.theme = config.gtk.theme;
+
     gtk4.extraCss = lib.mkIf isValidUser ''
       @import url("file://${cacheDir}/wal/colors.css");
     '';
@@ -48,11 +55,12 @@ in
 
   qt = {
     enable = true;
-    platformTheme.name = "gtk";
+    platformTheme.name = "gtk3";
     style.name = "adwaita-dark";
   };
 
   home.pointerCursor = {
+    enable = true;
     name = "Bibata-Modern-Classic";
     package = pkgs.bibata-cursors;
     size = 16;

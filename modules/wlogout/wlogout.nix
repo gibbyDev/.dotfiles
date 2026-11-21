@@ -1,4 +1,4 @@
-{ config, lib, ... }: {
+_: {
   programs.wlogout = {
     enable = true;
     layout = [
@@ -109,4 +109,3 @@
   # Note: colors.css is managed by set-wallpaper.sh script which copies from pywal cache
   # It cannot be managed by home-manager due to pure evaluation restrictions
 }
-

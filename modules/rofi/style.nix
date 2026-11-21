@@ -1,4 +1,4 @@
-{ config, pkgs, lib, ... }:
+_:
 
 {
   programs.rofi.theme = "user";
@@ -158,6 +158,5 @@
         vertical-align:              0.5;
         horizontal-align:            0.5;
     }
-   '';
+  '';
 }
-

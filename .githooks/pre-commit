@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Refuse to commit a plaintext file under secrets/ (enabled by install.sh / `nix develop`).
+status=0
+while IFS= read -r -d '' f; do
+  case "$f" in secrets/README.md | secrets/*.pub) continue ;; esac
+  if ! git show ":$f" | grep -q '"sops"'; then
+    echo "pre-commit: $f is not sops-encrypted, use add-secret (see secrets/README.md)" >&2
+    status=1
+  fi
+done < <(git diff --cached --name-only -z --diff-filter=ACM -- secrets/)
+exit $status

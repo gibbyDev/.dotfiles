@@ -1,6 +1,7 @@
-{ ... }: 
 {
-  imports =  [ (import ./waybar.nix)   ]
-          ++ [ (import ./settings.nix) ]
-          ++ [ (import ./style.nix)    ];
+  imports = [
+    ./settings.nix
+    ./style.nix
+    ./waybar.nix
+  ];
 }

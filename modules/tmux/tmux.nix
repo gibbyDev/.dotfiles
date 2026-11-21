@@ -3,7 +3,7 @@
 {
   programs.tmux = {
     enable = true;
-    terminal = "screen-256color";  # Ensures proper color support
+    terminal = "screen-256color"; # Ensures proper color support
     shell = "${pkgs.zsh}/bin/zsh"; # Forces tmux to use Zsh by default
     clock24 = true;
 
@@ -52,53 +52,52 @@
       }
     ];
 
-extraConfig = ''
-  # Basic terminal setup
-  set -g default-terminal "screen-256color"
-  set-option -ga terminal-overrides ",xterm-256color:Tc"
-  set-option -g default-command "zsh -l"
-  setw -g mode-keys vi
-  set -g base-index 1
-  set -g pane-base-index 1
-  set -g status-position top
-  set -g status-style "bg=default"
+    extraConfig = ''
+      # Basic terminal setup
+      set -g default-terminal "screen-256color"
+      set-option -ga terminal-overrides ",xterm-256color:Tc"
+      set-option -g default-command "zsh -l"
+      setw -g mode-keys vi
+      set -g base-index 1
+      set -g pane-base-index 1
+      set -g status-position top
+      set -g status-style "bg=default"
 
-  # Pane navigation
-  bind-key h select-pane -L
-  bind-key j select-pane -D
-  bind-key k select-pane -U
-  bind-key l select-pane -R
-  bind-key % split-window -h -c "#{pane_current_path}"
-  bind-key '"' split-window -v -c "#{pane_current_path}"
-  bind-key c new-window -c "#{pane_current_path}"
+      # Pane navigation
+      bind-key h select-pane -L
+      bind-key j select-pane -D
+      bind-key k select-pane -U
+      bind-key l select-pane -R
+      bind-key % split-window -h -c "#{pane_current_path}"
+      bind-key '"' split-window -v -c "#{pane_current_path}"
+      bind-key c new-window -c "#{pane_current_path}"
 
-  # Prefix key
-  set -g prefix C-s
-  bind C-s send-prefix
+      # Prefix key
+      set -g prefix C-s
+      bind C-s send-prefix
 
-  # Session management keybindings
-  bind-key n new-session -d  # Create new session
-  bind-key C-n new-session   # Create and attach new session
-  bind-key C-l list-sessions # List all sessions
-  bind-key C-d kill-session  # Delete current session
+      # Session management keybindings
+      bind-key n new-session -d  # Create new session
+      bind-key C-n new-session   # Create and attach new session
+      bind-key C-l list-sessions # List all sessions
+      bind-key C-d kill-session  # Delete current session
 
-  # Enable mouse and scrollback
-  set -g mouse on
-  setw -g history-limit 10000
+      # Enable mouse and scrollback
+      set -g mouse on
+      setw -g history-limit 10000
 
-  # Automatic system clipboard copy for selections
-  bind -T copy-mode-vi y send -X copy-pipe-and-cancel "wl-copy"
-  bind -T copy-mode-vi Enter send -X copy-pipe-and-cancel "wl-copy"
+      # Automatic system clipboard copy for selections
+      bind -T copy-mode-vi y send -X copy-pipe-and-cancel "wl-copy"
+      bind -T copy-mode-vi Enter send -X copy-pipe-and-cancel "wl-copy"
 
-  # Create resurrect directory if it doesn't exist
-  run-shell 'mkdir -p ~/.local/share/tmux/resurrect'
+      # Create resurrect directory if it doesn't exist
+      run-shell 'mkdir -p ~/.local/share/tmux/resurrect'
 
-  # Pywal support - Load AFTER plugins so colors override rose-pine
-  if-shell "test -f ~/.cache/wal/colors-tmux.sh" \
-    "source-file ~/.cache/wal/colors-tmux.sh"
-  # Watch for updates
-  run-shell "while inotifywait -e close_write ~/.cache/wal/colors-tmux.sh 2>/dev/null; do tmux source-file ~/.cache/wal/colors-tmux.sh; done &"
-'';
+      # Pywal support - Load AFTER plugins so colors override rose-pine
+      if-shell "test -f ~/.cache/wal/colors-tmux.sh" \
+        "source-file ~/.cache/wal/colors-tmux.sh"
+      # Watch for updates
+      run-shell "while inotifywait -e close_write ~/.cache/wal/colors-tmux.sh 2>/dev/null; do tmux source-file ~/.cache/wal/colors-tmux.sh; done &"
+    '';
   };
 }
-

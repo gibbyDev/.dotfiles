@@ -1,56 +1,46 @@
 #!/usr/bin/env bash
-set -e
+# Bootstrap a new machine: create hosts/<hostname> from the template and switch to it.
+set -euo pipefail
 
 DOTFILES="$HOME/.dotfiles"
+AGE_KEY=/var/lib/sops-nix/key.txt
 
-if [ ! -d "$DOTFILES" ]; then
-  echo "❌ .dotfiles not found at $DOTFILES"
+die() { echo "❌ $*" >&2; exit 1; }
+
+[ -d "$DOTFILES" ] || die ".dotfiles not found at $DOTFILES"
+cd "$DOTFILES"
+git config core.hooksPath .githooks # blocks committing unencrypted secrets
+
+read -rp "🖥  Hostname for this machine [$(hostname)]: " host
+host=${host:-$(hostname)}
+[[ $host =~ ^[a-zA-Z0-9-]+$ ]] || die "Invalid hostname '$host'."
+HOST_DIR="hosts/$host"
+[ ! -e "$HOST_DIR" ] || die "Host '$host' already exists, pick another name."
+
+read -rp "👤 Username [$USER]: " username
+username=${username:-$USER}
+
+# With secrets/password-hash present the account password comes from it. Without the age
+# key the user would have no password, so stop before building.
+if [ -f secrets/password-hash ] && ! sudo test -f "$AGE_KEY"; then
+  echo "❌ secrets/password-hash exists but $AGE_KEY is missing."
+  echo "   Copy your age key there first: sudo install -D -m 600 keys.txt $AGE_KEY"
   exit 1
 fi
 
-echo "🔍 Detecting hostname..."
-host=$(hostname)
-echo "✔ Hostname detected: $host"
-echo ""
+# stateVersion records the release this machine was installed with (e.g. 26.05)
+state_version=$(nixos-version | cut -d. -f1,2)
 
-read -rp "👤 Enter your username: " username
-if [ -z "$username" ]; then
-  echo "❌ Username cannot be empty."
-  exit 1
-fi
+echo "📁 Creating $HOST_DIR from template..."
+cp -r hosts/template "$HOST_DIR"
+sed -i -e "s/REPLACE_USER/$username/g" -e "s/REPLACE_STATE_VERSION/$state_version/g" \
+  "$HOST_DIR/configuration.nix" "$HOST_DIR/home.nix"
+sudo nixos-generate-config --show-hardware-config > "$HOST_DIR/hardware-configuration.nix"
 
-HOST_DIR="$DOTFILES/hosts/$host"
+# Flakes only see files tracked by git
+git add "$HOST_DIR"
 
-if [ -d "$HOST_DIR" ]; then
-  echo "❌ Host '$host' already exists."
-  exit 1
-fi
+echo "🚀 Building $host..."
+sudo nixos-rebuild switch --flake ".#$host"
 
-echo "📁 Creating host directory..."
-mkdir -p "$HOST_DIR"
-
-echo "📋 Copying template..."
-cp -r "$DOTFILES/hosts/template/"* "$HOST_DIR"
-
-echo "✏️ Replacing placeholders..."
-
-sed -i "s/REPLACE_HOST/$host/g" \
-  "$HOST_DIR/configuration.nix"
-
-sed -i "s/REPLACE_USER/$username/g" \
-  "$HOST_DIR/configuration.nix"
-
-sed -i "s/REPLACE_USER/$username/g" \
-  "$HOST_DIR/home.nix"
-
-echo "🖥 Generating hardware configuration..."
-sudo nixos-generate-config \
-  --show-hardware-config > "$HOST_DIR/hardware-configuration.nix"
-
-echo ""
-echo "🚀 Building system..."
-sudo nixos-rebuild switch --flake "$DOTFILES#$host"
-
-echo ""
-echo "✅ Installation complete!"
-
+echo "✅ Installation complete! Commit $HOST_DIR to keep this machine's config."

@@ -1,5 +1,3 @@
-{ inputs, ... }:
 {
-  imports = [ (import ./swaync.nix) ];
+  imports = [ ./swaync.nix ];
 }
-

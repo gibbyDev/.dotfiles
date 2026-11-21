@@ -1,45 +1,44 @@
-{ ... }:
-{
+_: {
   programs.waybar.settings.mainBar = {
-    position= "top";
-    layer= "top";
-    height= 30;
-    margin-top= 4;
-    margin-bottom= 0;
-    margin-left= 4;
-    margin-right= 4;
+    position = "top";
+    layer = "top";
+    height = 30;
+    margin-top = 4;
+    margin-bottom = 0;
+    margin-left = 4;
+    margin-right = 4;
 
-    modules-left= [
-        "custom/icon" 
-        "custom/separator"
-        "custom/separator"
-        "custom/separator"
-        "custom/separator"
-        "clock"
-        "custom/separator"
-        "custom/swaync"
+    modules-left = [
+      "custom/icon"
+      "custom/separator"
+      "custom/separator"
+      "custom/separator"
+      "custom/separator"
+      "clock"
+      "custom/separator"
+      "custom/swaync"
     ];
 
-    modules-center= [
-        "hyprland/workspaces"
+    modules-center = [
+      "hyprland/workspaces"
     ];
 
-    modules-right= [
-        #"hyprland/window"
-        "custom/cava_mviz"
-        "network"
-        "pulseaudio#audio"
-        "pulseaudio#mic"
-        "battery"
-        "custom/power"
-        "custom/separator"
+    modules-right = [
+      #"hyprland/window"
+      "custom/cava_mviz"
+      "network"
+      "pulseaudio#audio"
+      "pulseaudio#mic"
+      "battery"
+      "custom/power"
+      "custom/separator"
     ];
 
     "hyprland/window" = {
-        format = "<b>{}</b>";
-        exec = "hyprctl activewindow | grep class | awk '{print $2}'";
-        separate-outputs = true;
-        max-length = 35;
+      format = "<b>{}</b>";
+      exec = "hyprctl activewindow | grep class | awk '{print $2}'";
+      separate-outputs = true;
+      max-length = 35;
     };
 
     # clock= {
@@ -61,35 +60,34 @@
     };
 
     "hyprland/workspaces" = {
-  format = "{icon}";
+      format = "{icon}";
 
-  format-icons = {
-    active = "";   # filled circle
-    default = "";  # empty circle
-  };
+      format-icons = {
+        active = ""; # filled circle
+        default = ""; # empty circle
+      };
 
-  persistent-workspaces = {
-    "*" = 2;        # always show exactly 3 workspaces
-  };
+      persistent-workspaces = {
+        "*" = 2; # always show exactly 3 workspaces
+      };
 
-  sort-by-number = true;
+      sort-by-number = true;
 
-  on-scroll-up = "hyprctl dispatch workspace e-1";
-  on-scroll-down = "hyprctl dispatch workspace e+1";
-  on-click = "activate";
-};
-
-    memory= {
-        format= " {}%";
-        interval= 2;
+      on-scroll-up = "hyprctl dispatch workspace e-1";
+      on-scroll-down = "hyprctl dispatch workspace e+1";
+      on-click = "activate";
     };
 
-    cpu= {
-        format= "  {usage}%";
-        format-alt= "  {avg_frequency} GHz";
-        interval= 2;
+    memory = {
+      format = " {}%";
+      interval = 2;
     };
 
+    cpu = {
+      format = "  {usage}%";
+      format-alt = "  {avg_frequency} GHz";
+      interval = 2;
+    };
 
     network = {
       format-wifi = "  ";
@@ -110,67 +108,72 @@
     # };
     #
     backlight = {
-        format = "{icon} {percent}%";
-        format-icons = [
-            ""
-            ""
-            ""
-            ""
-            ""
-            ""
-            ""
-            ""
-            ""
-        ];
-        interval = 2;
+      format = "{icon} {percent}%";
+      format-icons = [
+        ""
+        ""
+        ""
+        ""
+        ""
+        ""
+        ""
+        ""
+        ""
+      ];
+      interval = 2;
     };
 
     "custom/right-arr" = {
-        format = "  ";
+      format = "  ";
     };
 
     battery = {
       format = "{icon} {capacity}% ";
       format-alt = "{icon} {time}";
       format-charging = " {capacity}% ";
-      format-icons = [" " " " " " " "];
+      format-icons = [
+        " "
+        " "
+        " "
+        " "
+      ];
 
     };
 
-    tray= {
-        icon-size= 20;
-        spacing= 8;
+    tray = {
+      icon-size = 20;
+      spacing = 8;
     };
 
-"pulseaudio#audio" = {
-    format = "{format_source}";
-    format-source = "  {volume} ";
-    format-source-muted = " 󰸈 {volume} ";
-    on-click = "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
-    on-scroll-up = "wpctl set-volume @DEFAULT_AUDIO_SINK@ -1%";
-    on-scroll-down = "wpctl set-volume @DEFAULT_AUDIO_SINK@ +1%";
-    scroll-step = 5;
-    tooltip = false;
-  };
+    "pulseaudio#audio" = {
+      format = "{format_source}";
+      format-source = "  {volume} ";
+      format-source-muted = " 󰸈 {volume} ";
+      on-click = "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
+      on-scroll-up = "wpctl set-volume @DEFAULT_AUDIO_SINK@ -1%";
+      on-scroll-down = "wpctl set-volume @DEFAULT_AUDIO_SINK@ +1%";
+      scroll-step = 5;
+      tooltip = false;
+    };
 
-  "pulseaudio#mic" = {
-    format = "{format_source}";
-    format-source = "  {volume} ";
-    format-source-muted = "   {volume} ";
-    on-click = "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle";
-    on-scroll-up = "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ -1%";
-    on-scroll-down = "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ +1%";
-    scroll-step = 5;
-    tooltip = true;
-  };
+    "pulseaudio#mic" = {
+      format = "{format_source}";
+      format-source = "  {volume} ";
+      format-source-muted = "   {volume} ";
+      on-click = "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle";
+      on-scroll-up = "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ -1%";
+      on-scroll-down = "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ +1%";
+      scroll-step = 5;
+      tooltip = true;
+    };
 
-  "pulseaudio/slider" = {
-    min = 0;
-    max = 100;
-    orientation = "horizontal";
-  };
+    "pulseaudio/slider" = {
+      min = 0;
+      max = 100;
+      orientation = "horizontal";
+    };
 
-# pulseaudio= {
+    # pulseaudio= {
     #     format= "{icon} <b>{volume}</b> {format_source}";
     #     format-source = "  <b>{volume}</b> ";
     #     format-source-muted = "  ";
@@ -185,39 +188,38 @@
     # };
     #
 
-        "custom/cava_mviz" = {
-          exec = "~/.local/share/bin/waybar-cava.sh";
-          format = "<span></span> {} <span></span>";
-          tooltip = false;
-        };
+    "custom/cava_mviz" = {
+      exec = "~/.local/share/bin/waybar-cava.sh";
+      format = "<span></span> {} <span></span>";
+      tooltip = false;
+    };
 
-        "custom/swaync" = {
-          tooltip = true;
-          "tooltip-format" = "Left Click: Launch Notification Center\nRight Click: Do not Disturb";
-          format = " {icon} ";
-          "format-icons" = {
-            notification = "<span foreground='red'><sup></sup></span>";
-            none = "";
-            "dnd-notification" = "<span foreground='red'><sup></sup></span>";
-            "dnd-none" = "";
-            "inhibited-notification" = "<span foreground='red'><sup></sup></span>";
-            "inhibited-none" = "";
-            "dnd-inhibited-notification" = "<span foreground='red'><sup></sup></span>";
-            "dnd-inhibited-none" = "";
-          };
-          "return-type" = "json";
-          "exec-if" = "which swaync-client";
-          exec = "swaync-client -swb";
-          "on-click" = "systemctl --user start swaync.service; swaync-client -t";
-          "on-click-right" = "systemctl --user start swaync.service; swaync-client -d";
-          escape = true;
-        };
+    "custom/swaync" = {
+      tooltip = true;
+      "tooltip-format" = "Left Click: Launch Notification Center\nRight Click: Do not Disturb";
+      format = " {icon} ";
+      "format-icons" = {
+        notification = "<span foreground='red'><sup></sup></span>";
+        none = "";
+        "dnd-notification" = "<span foreground='red'><sup></sup></span>";
+        "dnd-none" = "";
+        "inhibited-notification" = "<span foreground='red'><sup></sup></span>";
+        "inhibited-none" = "";
+        "dnd-inhibited-notification" = "<span foreground='red'><sup></sup></span>";
+        "dnd-inhibited-none" = "";
+      };
+      "return-type" = "json";
+      "exec-if" = "which swaync-client";
+      exec = "swaync-client -swb";
+      "on-click" = "systemctl --user start swaync.service; swaync-client -t";
+      "on-click-right" = "systemctl --user start swaync.service; swaync-client -d";
+      escape = true;
+    };
 
-
-    "custom/icon"= {
-        format= "";
-        on-click= "sh -c 'rofi -show drun -theme fullscreen-grid &'";
-        tooltip= "App Launcher";
+    "custom/icon" = {
+      format = "";
+      on-click = "sh -c 'rofi -show drun -theme fullscreen-grid &'";
+      tooltip = "App Launcher";
     };
 
     "custom/separtor" = {
@@ -225,7 +227,7 @@
     };
 
     "custom/browser" = {
-        format = " ";
+      format = " ";
     };
 
     "custom/window-icon" = {
@@ -233,12 +235,10 @@
     };
 
     "custom/power" = {
-        format = "  ";
-        tooltip = "Power menu";
-        on-click = "sh -c 'wlogout &'";
+      format = "  ";
+      tooltip = "Power menu";
+      on-click = "sh -c 'wlogout &'";
     };
 
   };
 }
-
-

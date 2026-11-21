@@ -1,6 +1,0 @@
-{ ... }:
-{
-  imports = [
-    ./aqua-theme.nix
-  ];
-}

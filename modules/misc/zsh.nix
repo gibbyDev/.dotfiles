@@ -1,63 +1,65 @@
-{ config, pkgs, lib, ... }:
-
+{ pkgs, lib, ... }:
 {
-  programs.zsh = {
-    enable = true;
-    enableCompletion = true;
+  programs = {
+    dircolors.enable = true;
 
-    syntaxHighlighting.enable = true;
-    autosuggestion.enable = true;
+    zsh = {
+      enable = true;
+      enableCompletion = true;
+      syntaxHighlighting.enable = true;
+      autosuggestion.enable = true;
 
-    initContent = ''
-      # Powerlevel10k
-      source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
-      [[ -f ~/.p10k.zsh ]] && source ~/.p10k.zsh
-    '';
-
-    shellAliases = {
-      # Defaults – hosts may override
-      ls = lib.mkDefault "lsd --color=auto";
-      ll = lib.mkDefault "lsd -lah --color=auto";
-      ".." = lib.mkDefault "cd ../";
-       v = lib.mkDefault "nvim .";
-       c = lib.mkDefault "clear";
-       z = lib.mkDefault "zoxide";
-      op = lib.mkDefault "opencode .";
-      ff = lib.mkDefault "fastfetch";
-      gs = lib.mkDefault "git status";
-      gc = lib.mkDefault "git commit -m";
-      gp = lib.mkDefault "git push -u origin";
-      tsm = lib.mkDefault "tmux-session-manager";
-      vpn = lib.mkDefault "sudo openvpn --config";
-      rgi = lib.mkDefault ''
-          rg --color=always --line-number --no-heading --smart-case . |
-  fzf --ansi --delimiter : \
-    --preview "bat --style=full --color=always --highlight-line {2} {1}" \
-    --preview-window "~4,+{2}+4/3,<80(up)" \
-    --bind "enter:become(nvim +{2} {1})"
+      initContent = ''
+        # Powerlevel10k
+        source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
+        [[ -f ~/.p10k.zsh ]] && source ~/.p10k.zsh
       '';
-      hmr = lib.mkDefault "sudo nixos-rebuild switch --flake .#$(hostname)";
-      snr = lib.mkDefault "sudo nixos-rebuild switch --flake .";
-      ncg = "nix-collect-garbage --delete-old && sudo nix-collect-garbage -d && sudo /run/current-system/bin/switch-to-configuration boot";
-      reload = lib.mkDefault "exec zsh";
+
+      # Defaults - hosts may override
+      shellAliases =
+        lib.mapAttrs (_: lib.mkDefault) {
+          ls = "lsd --color=auto";
+          ll = "lsd -lah --color=auto";
+          ".." = "cd ../";
+          v = "nvim .";
+          c = "clear";
+          z = "zoxide";
+          op = "opencode .";
+          ff = "fastfetch";
+          gs = "git status";
+          gc = "git commit -m";
+          gp = "git push -u origin";
+          tsm = "tmux-session-manager";
+          vpn = "sudo openvpn --config";
+          rgi = ''
+            rg --color=always --line-number --no-heading --smart-case . |
+              fzf --ansi --delimiter : \
+                --preview "bat --style=full --color=always --highlight-line {2} {1}" \
+                --preview-window "~4,+{2}+4/3,<80(up)" \
+                --bind "enter:become(nvim +{2} {1})"
+          '';
+          hmr = "sudo nixos-rebuild switch --flake .#$(hostname)";
+          snr = "sudo nixos-rebuild switch --flake .";
+          reload = "exec zsh";
+        }
+        // {
+          ncg = "nix-collect-garbage --delete-old && sudo nix-collect-garbage -d && sudo /run/current-system/bin/switch-to-configuration boot";
+        };
     };
   };
 
-  ################################
-  # Fonts (for p10k icons)
-  ################################
+  home = {
+    sessionVariables.SHELL = "${pkgs.zsh}/bin/zsh";
+    file.".p10k.zsh".source = ../../.p10k.zsh;
+
+    # Fonts for p10k icons
+    packages = with pkgs; [
+      nerd-fonts.fira-code
+      nerd-fonts.hack
+      nerd-fonts.jetbrains-mono
+      zsh-powerlevel10k
+    ];
+  };
+
   fonts.fontconfig.enable = true;
-
-  ################################
-  # Packages
-  ################################
-  home.packages = with pkgs; [
-    nerd-fonts.fira-code
-    nerd-fonts.hack
-    nerd-fonts.jetbrains-mono
-
-    zsh-powerlevel10k
-    zsh-autosuggestions
-    zsh-syntax-highlighting
-  ];
 }

@@ -1,10 +1,12 @@
-{ config, pkgs, lib, ... }:
+{ pkgs, ... }:
 
 let
   firefoxAddons = pkgs.nur.repos.rycee.firefox-addons;
 in
 {
   programs.firefox = {
+    # Keep the profile where it already is
+    configPath = ".mozilla/firefox";
     enable = true;
 
     profiles.default = {
@@ -18,41 +20,92 @@ in
               {
                 name = "Dev";
                 bookmarks = [
-                  { name = "GitHub"; url = "https://github.com/gibbyDev"; }
-                  { name = "ChatGPT"; url = "https://chatgpt.com"; }
-                  { name = "Hostinger"; url = "https://hostinger.com"; }
-                  { name = "UpWork"; url = "https://www.upwork.com/nx/find-work/best-matches"; }
-                  { name = "Servers"; bookmarks = [ { name = "8080"; url = "http://localhost:8080"; } { name = "3000"; url = "http://localhost:3000"; } { name = "5000"; url = "http://localhost:5000"; } ]; }
+                  {
+                    name = "GitHub";
+                    url = "https://github.com/gibbyDev";
+                  }
+                  {
+                    name = "ChatGPT";
+                    url = "https://chatgpt.com";
+                  }
+                  {
+                    name = "Hostinger";
+                    url = "https://hostinger.com";
+                  }
+                  {
+                    name = "UpWork";
+                    url = "https://www.upwork.com/nx/find-work/best-matches";
+                  }
+                  {
+                    name = "Servers";
+                    bookmarks = [
+                      {
+                        name = "8080";
+                        url = "http://localhost:8080";
+                      }
+                      {
+                        name = "3000";
+                        url = "http://localhost:3000";
+                      }
+                      {
+                        name = "5000";
+                        url = "http://localhost:5000";
+                      }
+                    ];
+                  }
                 ];
               }
               {
                 name = "Personal";
                 bookmarks = [
-                  { name = "Dropbox"; url = "https://www.dropbox.com/home"; }
-                  { name = "Betterhelp"; url = "https://www.betterhelp.com/"; }
+                  {
+                    name = "Dropbox";
+                    url = "https://www.dropbox.com/home";
+                  }
+                  {
+                    name = "Betterhelp";
+                    url = "https://www.betterhelp.com/";
+                  }
                 ];
               }
 
               {
                 name = "Mail";
                 bookmarks = [
-                  { name = "ProtonMail"; url = "https://protonmail.com"; }
-                  { name = "Gmail"; url = "https://gmail.com"; }
+                  {
+                    name = "ProtonMail";
+                    url = "https://protonmail.com";
+                  }
+                  {
+                    name = "Gmail";
+                    url = "https://gmail.com";
+                  }
                 ];
               }
 
               {
                 name = "Social";
                 bookmarks = [
-                  { name = "LinkedIn"; url = "https://linkedin.com"; }
-                  { name = "YouTube"; url = "https://youtube.com"; }
-                  { name = "YouTube Studio"; url = "https://studio.youtube.com/channel/UCrWyV9qsJOPCF2af1gYzDeQ"; }
+                  {
+                    name = "LinkedIn";
+                    url = "https://linkedin.com";
+                  }
+                  {
+                    name = "YouTube";
+                    url = "https://youtube.com";
+                  }
+                  {
+                    name = "YouTube Studio";
+                    url = "https://studio.youtube.com/channel/UCrWyV9qsJOPCF2af1gYzDeQ";
+                  }
                 ];
               }
 
-
               # You can still mix in loose bookmarks if you want
-              { name = "Search"; url = "https://duckduckgo.com"; }
+              {
+                name = "Search";
+                url = "https://duckduckgo.com";
+              }
             ];
           }
         ];
@@ -62,6 +115,9 @@ in
       # ⚙️ Firefox preferences
       # ------------------------------
       settings = {
+        # Install extensions enabled, and leave passwords to LastPass
+        "extensions.autoDisableScopes" = 0;
+        "signon.rememberSignons" = false;
         "places.favicons.enabled" = true;
         "privacy.donottrackheader.enabled" = true;
         "network.trr.mode" = 2;
@@ -72,6 +128,7 @@ in
       # 🧩 Extensions
       # ------------------------------
       extensions.packages = with firefoxAddons; [
+        lastpass-password-manager
         pywalfox
         vimium
         ublock-origin
@@ -912,7 +969,7 @@ in
           /* ===========================
              🎯 TOP SITES
              =========================== */
-  
+
           /* Remove ALL backgrounds from top sites */
           .top-sites .top-site-outer,
           .top-sites .top-site-inner,
@@ -945,7 +1002,7 @@ in
           /* ===========================
              🛠️  CUSTOMIZE MENU FIX
              =========================== */
-  
+
           /* Restore proper background for customize menu */
           .customize-menu,
           .customize-menu.customize-animate-enter-done {

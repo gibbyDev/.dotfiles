@@ -1,0 +1,9 @@
+# Replace the key below with the public key printed by `age-keygen` (see secrets/README.md).
+keys:
+  - &cody age1replacewithyourpublicagekeyxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+creation_rules:
+  - path_regex: ^secrets/
+    key_groups:
+      - age:
+          - *cody

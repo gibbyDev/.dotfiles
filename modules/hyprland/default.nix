@@ -1,10 +1,9 @@
-{ inputs, ... }:
 {
   imports = [
+    ./config.nix
     ./hyprland.nix
     ./hyprlock.nix
-    # ./hypridle.nix
-    ./config.nix
     ./pyprland.nix
+    # ./hypridle.nix
   ];
 }

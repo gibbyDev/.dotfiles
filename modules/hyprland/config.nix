@@ -1,21 +1,21 @@
-{ config, pkgs, ... }: {
+{ pkgs, ... }:
+{
 
   wayland.windowManager.hyprland = {
     settings = {
       monitor = [ ",preferred,auto,auto" ];
 
       exec-once = [
-        "${pkgs.swww}/bin/swww-daemon &"
+        "${pkgs.awww}/bin/awww-daemon &"
         "networkmanagerapplet --indicator &"
         "$HOME/.local/share/bin/set-wallpaper.sh &"
-        "${pkgs.procps}/bin/pkill -f '/bin/stash watch' || true"
         "${pkgs.pyprland}/bin/pypr &"
       ];
 
       env = [
         "PATH,$PATH:$HOME/.local/share/bin"
       ];
-     
+
       input = {
         kb_layout = "us,us";
         kb_variant = ",dvorak";
@@ -34,11 +34,11 @@
         }
       ];
 
-       dwindle = {
-         pseudotile = true;
-         preserve_split = true;
-         single_window_aspect_ratio = "1 1";
-       };
+      dwindle = {
+        pseudotile = true;
+        preserve_split = true;
+        single_window_aspect_ratio = "1 1";
+      };
 
       master.new_status = "master";
 
@@ -49,28 +49,32 @@
       };
 
       decoration = {
+
+        active_opacity = 0.98;
+        inactive_opacity = 0.80;
+        fullscreen_opacity = 1.0;
         rounding = 0;
         blur = {
-          enabled = true;
+          enabled = false;
           size = 6;
           passes = 4;
         };
       };
 
-       animations = {
-         enabled = true;
-         bezier = [
-           "myBezier, 0.05, 0.9, 0.1, 1.05"
-           "dropdownCurve, 0.34, 1.56, 0.64, 1"
-         ];
-         animation = [
-           "windows, 1, 3, myBezier"
-           "border, 1, 10, default"
-           "fade, 1, 10, default"
-           "workspaces, 1, 2, default"
-           "windowsMove, 1, 2, dropdownCurve"
-         ];
-       };
+      animations = {
+        enabled = true;
+        bezier = [
+          "myBezier, 0.05, 0.9, 0.1, 1.05"
+          "dropdownCurve, 0.34, 1.56, 0.64, 1"
+        ];
+        animation = [
+          "windows, 1, 3, myBezier"
+          "border, 1, 10, default"
+          "fade, 1, 10, default"
+          "workspaces, 1, 2, default"
+          "windowsMove, 1, 2, dropdownCurve"
+        ];
+      };
 
       misc = {
         vrr = 0;
@@ -97,18 +101,17 @@
         "SUPER, G, togglegroup"
         "ALT, Return, fullscreen"
         "SUPER, L, exec, hyprlock"
-         "SUPER+SHIFT, F, exec, $HOME/.local/share/bin/windowpin.sh"
-          "SUPER, Backspace, exec, wlogout"
-          "SUPER+CTRL+ALT, Backspace, exec, $HOME/.local/share/bin/center-window.sh"
+        "SUPER+SHIFT, F, exec, $HOME/.local/share/bin/windowpin.sh"
+        "SUPER, Backspace, exec, wlogout"
+        "SUPER+CTRL+ALT, Backspace, exec, $HOME/.local/share/bin/center-window.sh"
 
-         "SUPER, T, exec, kitty"
-         "SUPER, return, exec, kitty"
-         "SUPER, E, exec, kitty -e yazi"
-         "SUPER, C, exec, kitty -e nvim"
-         "SUPER, F, exec, firefox"
-         "SUPER+SHIFT, O, exec, corecontact"
-         "SUPER+ALT, T, exec, pypr toggle term"
-
+        "SUPER, T, exec, kitty"
+        "SUPER, return, exec, kitty"
+        "SUPER, E, exec, kitty -e yazi"
+        "SUPER, C, exec, kitty -e nvim"
+        "SUPER, F, exec, firefox"
+        "SUPER+SHIFT, O, exec, corecontact"
+        "SUPER+ALT, T, exec, pypr toggle term"
 
         "SUPER, A, exec, pkill -x rofi || $HOME/.local/share/bin/rofilaunch.sh d"
         "SUPER, Tab, exec, pkill -x rofi || $HOME/.local/share/bin/rofilaunch.sh w"
@@ -164,7 +167,6 @@
         "SUPER+Shift, minus, resizeactive, -30% -30%"
         "SUPER+Shift, equal, resizeactive, 30% 30%"
 
-
         "SUPER+SHIFT+CTRL, left, exec, $HOME/.local/share/bin/move-floating.sh l"
         "SUPER+SHIFT+CTRL, right, exec, $HOME/.local/share/bin/move-floating.sh r"
         "SUPER+SHIFT+CTRL, up, exec, $HOME/.local/share/bin/move-floating.sh u"
@@ -207,18 +209,18 @@
         "SUPER+Alt, 8, movetoworkspacesilent, 8"
         "SUPER+Alt, 9, movetoworkspacesilent, 9"
         "SUPER+Alt, 0, movetoworkspacesilent, 10"
-       ];
-      };
-
-      extraConfig = ''
-        source = ~/.cache/wal/colors-hyprland.conf
-        
-        general {
-          col.active_border = $color4
-          col.inactive_border = $color8
-        }
-      '';
+      ];
     };
+
+    extraConfig = ''
+      source = ~/.cache/wal/colors-hyprland.conf
+
+      general {
+        col.active_border = $color4
+        col.inactive_border = $color8
+      }
+    '';
+  };
   systemd.user.services.cliphist-watcher = {
     Unit = {
       Description = "Wayland clipboard watcher for cliphist";

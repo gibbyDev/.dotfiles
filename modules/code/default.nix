@@ -1,4 +1,3 @@
-{ inputs, ... }:
 {
-  imports = [ (import ./code.nix) ];
+  imports = [ ./code.nix ];
 }

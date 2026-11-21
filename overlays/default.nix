@@ -1,8 +1,13 @@
+# Every overlay here is applied to all hosts and dev shells (see parts/overlays.nix).
+{ inputs }:
 {
-  # Overlay custom derivations into nixpkgs so you can use pkgs.<name>
-  # These packages are automatically available in all modules and configurations
-  customPackages = final: _prev:
-    import ../pkgs {
-      pkgs = final;
-    };
+  # Custom derivations from ../pkgs, available as pkgs.<name>
+  customPackages = final: _prev: import ../pkgs { pkgs = final; };
+
+  # pkgs.nur.repos.*
+  nur = inputs.nur.overlays.default;
+
+  # pkgs.claude-desktop and pkgs.claude-code
+  claude-desktop = inputs.claude-desktop.overlays.default;
+  claude-code = inputs.claude-code.overlays.default;
 }

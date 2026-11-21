@@ -1,6 +1,6 @@
 {
   imports = [
     ./rofi.nix
-#    ./style.nix
+    # ./style.nix
   ];
 }

@@ -133,8 +133,8 @@ set_wallpaper() {
     local wallpaper="${WALLPAPERS[$CURRENT_INDEX]}"
     echo "Setting wallpaper: $wallpaper"
 
-    # Change wallpaper using swww
-    swww img "$wallpaper" --transition-type random
+    # Change wallpaper using awww
+    awww img "$wallpaper" --transition-type random
 
     # Generate colors with pywal (also generates colors-hyprland.conf via template)
     wal -i "$wallpaper"

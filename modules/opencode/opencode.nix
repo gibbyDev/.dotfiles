@@ -1,14 +1,19 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   cfg = config.programs.opencode;
 in
 {
   config = lib.mkIf cfg.enable {
-    home.packages = [ 
+    home.packages = [
       pkgs.gh
       pkgs.nodejs_22
-      
+
       # Generates a flawless, self-contained opencode executable on your PATH
       (pkgs.writeShellScriptBin "opencode" ''
         export PATH="${pkgs.nodejs_22}/bin:$PATH"
@@ -26,4 +31,3 @@ in
     '';
   };
 }
-

@@ -1,19 +1,22 @@
 {
   imports = [
-#    ./discord.nix
+    ./assets.nix
+    ./btop.nix
+    ./dunst.nix
+    ./forensics.nix
     ./git.nix
     ./gtk.nix
-    ./btop.nix
+    ./obs-studio.nix
+    ./obsidian.nix
+    ./packages.nix
     ./pipewire.nix
     ./pywal.nix
-    ./obsidian.nix
-    ./forensics.nix
-    ./obs-studio.nix
-    ./dunst.nix
-    # ./sddm.nix
     ./spotify.nix
-    ./zsh.nix
-    ./zoxide.nix
+    ./secrets.nix
     ./work.nix
+    ./zoxide.nix
+    ./zsh.nix
+    # ./discord.nix
+    # ./thunar.nix
   ];
 }

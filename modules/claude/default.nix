@@ -1,6 +1,3 @@
 {
-  imports = [
-    ./claude.nix
-  ];
+  imports = [ ./claude.nix ];
 }
-

@@ -1,4 +1,3 @@
-{ inputs, ... }: 
 {
-  imports = [ (import ./kitty.nix) ];
+  imports = [ ./kitty.nix ];
 }

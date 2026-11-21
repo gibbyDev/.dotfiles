@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+_:
 
 {
   # Enable Thunar via Home Manager
@@ -21,4 +21,3 @@
     iconTheme = "Papirus-Dark"; # Adjust as needed based on your icon theme
   };
 }
-

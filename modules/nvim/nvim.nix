@@ -20,7 +20,14 @@ in
     enable = true;
     defaultEditor = true;
     package = pkgs.neovim-unwrapped;
-    extraPackages = with pkgs; [ wl-clipboard xclip xsel ];
+    withPython3 = true;
+    withRuby = true;
+    # init.lua comes from the cloned repo above; load HM settings via the wrapper instead
+    sideloadInitLua = true;
+    extraPackages = with pkgs; [
+      wl-clipboard
+      xclip
+      xsel
+    ];
   };
 }
-

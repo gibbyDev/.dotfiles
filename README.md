@@ -27,6 +27,7 @@ Welcome to my personal dotfiles repo! This setup uses [Nix Flakes](https://nixos
 - 🖼️ Wallpapers for a custom look
 - 🛠️ Utility scripts
 - 🔒 Host-specific overrides
+- 🔑 Encrypted passwords and SSH key (sops-nix), so a new machine signs you in right away
 
 ---
 
@@ -80,7 +81,9 @@ chmod +x install.sh
 ./install.sh
 ```
 
-Replace `<your-host>` with your hostname as defined in the `hosts/` directory.
+Every directory in `hosts/` (except `template`) is exposed as `nixosConfigurations.<name>`;
+the hostname is taken from the directory name. If `secrets/password-hash` exists, put your age
+key at `/var/lib/sops-nix/key.txt` first, see [secrets/README.md](secrets/README.md).
 
 ### Step 3: Extras and Customization
 - Edit (or override) configs in `modules/` for shell, editor, etc.
@@ -95,32 +98,16 @@ Replace `<your-host>` with your hostname as defined in the `hosts/` directory.
 
 ```text
 .
-├── flake.lock
-├── flake.nix
-├── hosts
-│   └── template/
-├── imgs
-├── modules
-│   ├── code/
-│   ├── default.nix
-│   ├── dolphin/
-│   ├── fastfetch/
-│   ├── firefox/
-│   ├── hyprland/
-│   ├── kitty/
-│   ├── misc/
-│   ├── nvim/
-│   ├── opencode/
-│   ├── rofi/
-│   ├── tmux/
-│   ├── virtualization/
-│   ├── waybar/
-│   ├── wlogout/
-│   └── yazi/
-├── .p10k.zsh
-├── README.md
-├── scripts
-└── wallpapers
+├── flake.nix           # inputs + flake-parts entrypoint
+├── parts/              # flake-parts modules: hosts, overlays, dev shells, formatter
+├── hosts/              # one directory per machine (+ template)
+├── system/             # NixOS config shared by all hosts (users, ssh, desktop, ...)
+├── modules/            # Home Manager modules (kitty, hyprland, zsh, ...)
+├── overlays/
+├── pkgs/               # custom packages
+├── secrets/            # sops-encrypted passwords + SSH key (see secrets/README.md)
+├── scripts/
+└── wallpapers/
 ```
 
 ---
