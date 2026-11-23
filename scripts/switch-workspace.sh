@@ -6,4 +6,4 @@ if [ "$1" == "up" ]; then
 elif [ "$1" == "down" ]; then
   new_workspace=$((current_workspace - 1))
 fi
-hyprctl dispatch workspace "$new_workspace"
+hyprctl dispatch "hl.dsp.focus({ workspace = $new_workspace })"

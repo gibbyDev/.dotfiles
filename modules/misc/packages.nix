@@ -14,7 +14,6 @@
     imagemagick
     w3m
     cava
-    pywal
 
     # Development
     nodejs_22

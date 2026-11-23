@@ -20,6 +20,12 @@ HOST_DIR="hosts/$host"
 read -rp "👤 Username [$USER]: " username
 username=${username:-$USER}
 
+# Main Hyprland modifier. Use ALT in a VM whose host or console grabs the Super key.
+read -rp "⌨️  Hyprland modifier key, SUPER or ALT [SUPER]: " mod_key
+mod_key=${mod_key:-SUPER}
+mod_key=${mod_key^^}
+[[ $mod_key =~ ^(SUPER|ALT)$ ]] || die "Invalid modifier '$mod_key', use SUPER or ALT."
+
 # With secrets/password-hash present the account password comes from it. Without the age
 # key the user would have no password, so stop before building.
 if [ -f secrets/password-hash ] && ! sudo test -f "$AGE_KEY"; then
@@ -34,6 +40,7 @@ state_version=$(nixos-version | cut -d. -f1,2)
 echo "📁 Creating $HOST_DIR from template..."
 cp -r hosts/template "$HOST_DIR"
 sed -i -e "s/REPLACE_USER/$username/g" -e "s/REPLACE_STATE_VERSION/$state_version/g" \
+  -e "s/REPLACE_MOD_KEY/$mod_key/g" \
   "$HOST_DIR/configuration.nix" "$HOST_DIR/home.nix"
 sudo nixos-generate-config --show-hardware-config > "$HOST_DIR/hardware-configuration.nix"
 

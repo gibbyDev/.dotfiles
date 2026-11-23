@@ -38,16 +38,16 @@
 STEP=50
 case "$1" in
   l)
-    hyprctl dispatch moveactive -50 0
+    hyprctl dispatch 'hl.dsp.window.move({ x = -50, y = 0, relative = true })'
     ;;
   r)
-    hyprctl dispatch moveactive 50 0
+    hyprctl dispatch 'hl.dsp.window.move({ x = 50, y = 0, relative = true })'
     ;;
   u)
-    hyprctl dispatch moveactive 0 -50
+    hyprctl dispatch 'hl.dsp.window.move({ x = 0, y = -50, relative = true })'
     ;;
   d)
-    hyprctl dispatch moveactive 0 50
+    hyprctl dispatch 'hl.dsp.window.move({ x = 0, y = 50, relative = true })'
     ;;
   *)
     echo "Usage: $0 {left|right|up|down}"

@@ -17,7 +17,7 @@
           icon-theme:   "Tela-circle-dracula";
       }
 
-      @theme "~/.config/rofi/colors.rasi"
+      @theme "~/.cache/matugen/colors.rasi"
 
       // Main window //
       window {
@@ -126,7 +126,7 @@
           drun-display-format:         "{name}";
       }
 
-      @theme "~/.config/rofi/colors.rasi"
+      @theme "~/.cache/matugen/colors.rasi"
 
       window {
           enabled:                     true;
@@ -203,7 +203,7 @@
     '';
 
     "rofi/network.rasi".text = ''
-      @theme "~/.config/rofi/colors.rasi"
+      @theme "~/.cache/matugen/colors.rasi"
 
       configuration {
           show-icons: false;
@@ -306,7 +306,7 @@
     '';
 
     "rofi/fullscreen-grid.rasi".text = ''
-      @theme "~/.config/rofi/colors.rasi"
+      @theme "~/.cache/matugen/colors.rasi"
       configuration {
         show-icons: true;
         drun-display-format: "{name}";

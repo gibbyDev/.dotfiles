@@ -1,142 +1,16 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 
 let
-  firefoxAddons = pkgs.nur.repos.rycee.firefox-addons;
+  shared = import ./shared.nix { inherit pkgs lib; };
 in
 {
   programs.firefox = {
     # Keep the profile where it already is
     configPath = ".mozilla/firefox";
     enable = true;
+    inherit (shared) nativeMessagingHosts policies;
 
-    profiles.default = {
-      bookmarks = {
-        force = true;
-        settings = [
-          {
-            name = "Toolbar";
-            toolbar = true;
-            bookmarks = [
-              {
-                name = "Dev";
-                bookmarks = [
-                  {
-                    name = "GitHub";
-                    url = "https://github.com/gibbyDev";
-                  }
-                  {
-                    name = "ChatGPT";
-                    url = "https://chatgpt.com";
-                  }
-                  {
-                    name = "Hostinger";
-                    url = "https://hostinger.com";
-                  }
-                  {
-                    name = "UpWork";
-                    url = "https://www.upwork.com/nx/find-work/best-matches";
-                  }
-                  {
-                    name = "Servers";
-                    bookmarks = [
-                      {
-                        name = "8080";
-                        url = "http://localhost:8080";
-                      }
-                      {
-                        name = "3000";
-                        url = "http://localhost:3000";
-                      }
-                      {
-                        name = "5000";
-                        url = "http://localhost:5000";
-                      }
-                    ];
-                  }
-                ];
-              }
-              {
-                name = "Personal";
-                bookmarks = [
-                  {
-                    name = "Dropbox";
-                    url = "https://www.dropbox.com/home";
-                  }
-                  {
-                    name = "Betterhelp";
-                    url = "https://www.betterhelp.com/";
-                  }
-                ];
-              }
-
-              {
-                name = "Mail";
-                bookmarks = [
-                  {
-                    name = "ProtonMail";
-                    url = "https://protonmail.com";
-                  }
-                  {
-                    name = "Gmail";
-                    url = "https://gmail.com";
-                  }
-                ];
-              }
-
-              {
-                name = "Social";
-                bookmarks = [
-                  {
-                    name = "LinkedIn";
-                    url = "https://linkedin.com";
-                  }
-                  {
-                    name = "YouTube";
-                    url = "https://youtube.com";
-                  }
-                  {
-                    name = "YouTube Studio";
-                    url = "https://studio.youtube.com/channel/UCrWyV9qsJOPCF2af1gYzDeQ";
-                  }
-                ];
-              }
-
-              # You can still mix in loose bookmarks if you want
-              {
-                name = "Search";
-                url = "https://duckduckgo.com";
-              }
-            ];
-          }
-        ];
-      };
-
-      # ------------------------------
-      # ⚙️ Firefox preferences
-      # ------------------------------
-      settings = {
-        # Install extensions enabled, and leave passwords to LastPass
-        "extensions.autoDisableScopes" = 0;
-        "signon.rememberSignons" = false;
-        "places.favicons.enabled" = true;
-        "privacy.donottrackheader.enabled" = true;
-        "network.trr.mode" = 2;
-        "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
-      };
-
-      # ------------------------------
-      # 🧩 Extensions
-      # ------------------------------
-      extensions.packages = with firefoxAddons; [
-        lastpass-password-manager
-        pywalfox
-        vimium
-        ublock-origin
-        sponsorblock
-        darkreader
-        tridactyl
-        youtube-shorts-block
-      ];
+    profiles.default = shared.profile // {
       userChrome = ''
                 /* ===================================================================
            LATIN ACCENT - FIREFOX TRANSPARENT THEME

@@ -7,6 +7,10 @@ WALLPAPER_DIR="$HOME/Pictures/wallpapers"
 WAYBAR_CONFIG_DIR="$HOME/.config/waybar"
 ROFI_CONFIG_DIR="$HOME/.config/rofi"
 INDEX_FILE="/tmp/current_wallpaper_index"
+# matugen scheme type: scheme-tonal-spot, scheme-content, scheme-expressive,
+# scheme-fidelity, scheme-fruit-salad, scheme-monochrome, scheme-neutral,
+# scheme-rainbow or scheme-vibrant. The terminal always uses tonal-spot.
+MATUGEN_SCHEME="${MATUGEN_SCHEME:-scheme-vibrant}"
 
 # Collect wallpapers
 WALLPAPERS=("${WALLPAPER_DIR}"/*)
@@ -23,25 +27,6 @@ fi
 # HELPER FUNCTIONS
 # -----------------------------
 
-extract_rofi_colors() {
-    if [[ -f "$HOME/.cache/wal/colors-rofi-dark.rasi" ]]; then
-        awk '/^\* {/,/^}/' "$HOME/.cache/wal/colors-rofi-dark.rasi" > "$ROFI_CONFIG_DIR/colors.rasi" 2>/dev/null || true
-    fi
-}
-
-update_hyprlock_colors() {
-    # Extract colors from pywal JSON and update hyprlock config
-    local colors_json="$HOME/.cache/wal/colors.json"
-    
-    if [[ -f "$colors_json" ]]; then
-        # This function is called after set_wallpaper, which updates the symlink
-        # Hyprlock will read the new wallpaper on next lock
-        # Note: Colors in hyprlock.nix are set statically at build time
-        # so they won't update dynamically - only the wallpaper updates
-        :
-    fi
-}
-
 copy_current_wallpaper() {
     local wallpaper="$1"
     local wallpaper_filename=$(basename "$wallpaper")
@@ -56,7 +41,7 @@ copy_current_wallpaper() {
 }
 
 generate_posting_theme() {
-    # Generate posting theme from pywal colors
+    # Generate posting theme from the pywal-format colors matugen writes
     local WAL_COLORS="${XDG_CACHE_HOME:-$HOME/.cache}/wal/colors"
     
     if [ ! -f "$WAL_COLORS" ]; then
@@ -136,10 +121,11 @@ set_wallpaper() {
     # Change wallpaper using awww
     awww img "$wallpaper" --transition-type random
 
-    # Generate colors with pywal (also generates colors-hyprland.conf via template)
-    wal -i "$wallpaper"
+    # Build a color scheme from the wallpaper and render every template in
+    # ~/.config/matugen/config.toml (see modules/misc/matugen). Kitty reloads itself.
+    matugen image "$wallpaper" --mode dark --type "$MATUGEN_SCHEME"
 
-    # Generate posting theme from the new pywal colors
+    # Generate posting theme from the new colors
     generate_posting_theme
 
     # Update Pywalfox Firefox theme (if firefox is running)
@@ -147,27 +133,17 @@ set_wallpaper() {
         pywalfox update
     fi
 
-    # Reload Hyprland to apply new colors from generated config
+    # Reload Hyprland so it reads the new border colors
     hyprctl reload
-
-    # Copy Waybar color scheme
-    cp "$HOME/.cache/wal/colors-waybar.css" "$WAYBAR_CONFIG_DIR/colors-waybar.css"
-    cp "$HOME/.cache/wal/colors-waybar.css" "$HOME/.config/wlogout/colors-waybar.css"
-    cp "$HOME/.cache/wal/colors-wal.vim" "$HOME/.config/nvim/colors-wal.vim"
-    cp "$HOME/.cache/wal/colors.css" "$HOME/.config/wlogout/colors.css"
-
-    # Extract Rofi colors
-    extract_rofi_colors
 
     # Copy current wallpaper for Rofi preview
     copy_current_wallpaper "$wallpaper"
-     
-     # Symlink wallpaper for hyprlock
-     ln -sf "$wallpaper" "$HOME/.cache/hyprlock_wallpaper"
 
-     # Update hyprlock colors dynamically using hyprctl
-     update_hyprlock_colors
+    # Symlink wallpaper for hyprlock
+    ln -sf "$wallpaper" "$HOME/.cache/hyprlock_wallpaper"
 
+    # Zen only reads its colors at startup, so restart it in the background
+    "$HOME/.local/share/bin/reload-zen.sh" >/dev/null 2>&1 &
 
     # Reload swaync to apply new colors (CSS is cached until service restarts)
     systemctl --user restart swaync.service 2>/dev/null || true
@@ -175,9 +151,9 @@ set_wallpaper() {
     # Reload waybar to apply new colors
     pkill -SIGUSR2 waybar 2>/dev/null || true
 
-    # Reload nvim colors if running
+    # Reload nvim colors if running (ApplyPywalColorscheme comes from the nvim config)
     if pgrep nvim > /dev/null; then
-        nvim --server /tmp/nvim.pipe --remote-send '<Esc>:source $HOME/.cache/wal/colors-wal.vim<CR>'
+        nvim --server /tmp/nvim.pipe --remote-send '<Esc>:lua if ApplyPywalColorscheme then ApplyPywalColorscheme() end<CR>'
     fi
 }
 
@@ -223,6 +199,10 @@ select_wallpaper_rofi() {
 }
 
 case "$1" in
+    current)
+        # Re-apply the current wallpaper and its colors, e.g. at login
+        set_wallpaper
+        ;;
     next)
         next_wallpaper
         ;;
@@ -233,7 +213,7 @@ case "$1" in
         select_wallpaper_rofi
         ;;
     *)
-        echo "Usage: $0 {next|prev|rofi}"
+        echo "Usage: $0 {current|next|prev|rofi}"
         ;;
 esac
 

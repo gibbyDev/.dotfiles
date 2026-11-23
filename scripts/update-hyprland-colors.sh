@@ -18,5 +18,4 @@ ACTIVE_COLOR="0xff${ACTIVE_COLOR}"
 INACTIVE_COLOR="0xff${INACTIVE_COLOR}"
 
 # Apply colors to Hyprland
-hyprctl keyword "general:col.active_border" "$ACTIVE_COLOR"
-hyprctl keyword "general:col.inactive_border" "$INACTIVE_COLOR"
+hyprctl eval "hl.config({ general = { col = { active_border = '$ACTIVE_COLOR', inactive_border = '$INACTIVE_COLOR' } } })"

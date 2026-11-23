@@ -16,6 +16,18 @@ in
     description = "Name of the primary user account.";
   };
 
+  options.my.modKey = lib.mkOption {
+    type = lib.types.enum [
+      "SUPER"
+      "ALT"
+    ];
+    default = "SUPER";
+    description = ''
+      Main Hyprland modifier. With ALT, binds that used ALT as a second modifier
+      use SUPER instead, so no two binds collide.
+    '';
+  };
+
   config = {
     programs.zsh.enable = true;
 

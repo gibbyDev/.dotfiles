@@ -43,13 +43,13 @@ in
     };
 
     gtk3.extraCss = lib.mkIf isValidUser ''
-      @import url("file://${cacheDir}/wal/colors.css");
+      @import url("file://${cacheDir}/matugen/gtk.css");
     '';
 
     gtk4.theme = config.gtk.theme;
 
     gtk4.extraCss = lib.mkIf isValidUser ''
-      @import url("file://${cacheDir}/wal/colors.css");
+      @import url("file://${cacheDir}/matugen/gtk.css");
     '';
   };
 

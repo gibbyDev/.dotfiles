@@ -12,7 +12,13 @@ in
       ${git} clone --depth=1 ${nvimGitRepo} ${nvimConfigDir}
     else
       echo "Neovim config already exists, pulling latest changes..."
-      ${git} -C ${nvimConfigDir} pull
+      # colors-wal.vim is regenerated from the wallpaper (modules/misc/matugen). Drop the
+      # local copy so it can't block the pull; the current colors are copied back below.
+      ${git} -C ${nvimConfigDir} checkout -- colors-wal.vim 2>/dev/null || true
+      ${git} -C ${nvimConfigDir} pull || echo "warning: could not update the Neovim config"
+    fi
+    if [ -f "${config.xdg.cacheHome}/matugen/colors-wal.vim" ]; then
+      cp "${config.xdg.cacheHome}/matugen/colors-wal.vim" "${nvimConfigDir}/colors-wal.vim"
     fi
   '';
 

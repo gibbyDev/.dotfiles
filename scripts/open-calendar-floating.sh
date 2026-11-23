@@ -8,7 +8,7 @@ if [ ! -z "$EXISTING" ]; then
     # Focus the existing window instead
     WINDOW_ADDRESS=$(hyprctl clients -j | jq -r ".[] | select(.pid == $EXISTING) | .address" | head -1)
     if [ ! -z "$WINDOW_ADDRESS" ]; then
-        hyprctl dispatch focuswindow "address:$WINDOW_ADDRESS"
+        hyprctl dispatch "hl.dsp.focus({ window = 'address:$WINDOW_ADDRESS' })"
     fi
     exit 0
 fi
@@ -69,13 +69,13 @@ WINDOW_ADDRESS=$(hyprctl clients -j | jq -r ".[] | select(.pid == $FIREFOX_PID) 
 
 if [ ! -z "$WINDOW_ADDRESS" ]; then
     # Make it floating
-    hyprctl dispatch togglefloating "address:$WINDOW_ADDRESS"
+    hyprctl dispatch "hl.dsp.window.float({ action = 'toggle', window = 'address:$WINDOW_ADDRESS' })"
     
     # Resize to a smaller window size (900x700)
-    hyprctl dispatch resizewindowpixel "exact 900 700" "address:$WINDOW_ADDRESS"
+    hyprctl dispatch "hl.dsp.window.resize({ x = 900, y = 700, window = 'address:$WINDOW_ADDRESS' })"
     
     # Center it on screen
-    hyprctl dispatch centerwindow "address:$WINDOW_ADDRESS"
+    hyprctl dispatch "hl.dsp.window.center({ window = 'address:$WINDOW_ADDRESS' })"
     
     # Collapse sidebar - press 'm' to toggle sidebar in Google Calendar
     (

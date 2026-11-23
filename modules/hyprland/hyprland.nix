@@ -4,13 +4,10 @@
 
   systemd.user.targets.hyprland-session.Unit.Wants = [ "xdg-desktop-autostart.target" ];
 
+  # Hyprland 0.57+ only reads hyprland.lua; the hyprlang .conf format is gone.
   wayland.windowManager.hyprland = {
     enable = true;
-    configType = "hyprlang";
+    configType = "lua";
     xwayland.enable = true;
-    extraConfig = ''
-      source = ~/.config/hypr/monitors.conf
-      source = ~/.config/hypr/workspaces.conf
-    '';
   };
 }

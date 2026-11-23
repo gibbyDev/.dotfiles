@@ -10,7 +10,7 @@
     ./obsidian.nix
     ./packages.nix
     ./pipewire.nix
-    ./pywal.nix
+    ./matugen
     ./spotify.nix
     ./secrets.nix
     ./work.nix

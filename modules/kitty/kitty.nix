@@ -47,8 +47,8 @@ _:
       mouse_map right press ungrabbed paste_from_clipboard
       mouse_map right press grabbed paste_from_clipboard
 
-      # Load pywal colors if they exist
-      include ~/.cache/wal/colors-kitty.conf
+      # Colors from the current wallpaper (modules/misc/matugen)
+      include ~/.cache/matugen/kitty.conf
     '';
   };
 }

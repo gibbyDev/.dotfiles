@@ -12,11 +12,11 @@ let
 
     if [ "$status" = "1" ]; then
       # Disable animations
-      ${pkgs.hyprland}/bin/hyprctl keyword animations:enabled 0
+      ${pkgs.hyprland}/bin/hyprctl eval 'hl.config({ animations = { enabled = false } })'
       ${pkgs.libnotify}/bin/notify-send "Gamemode: ON" "Animations disabled"
     else
       # Enable animations
-      ${pkgs.hyprland}/bin/hyprctl keyword animations:enabled 1
+      ${pkgs.hyprland}/bin/hyprctl eval 'hl.config({ animations = { enabled = true } })'
       ${pkgs.libnotify}/bin/notify-send "Gamemode: OFF" "Animations enabled"
     fi
   '';
@@ -42,7 +42,7 @@ let
     fi
   '';
 
-  walColors = "${config.xdg.cacheHome}/wal/colors-waybar.css";
+  walColors = "${config.xdg.cacheHome}/matugen/colors.css";
   isValidUser = config.home.username == "cody";
 in
 {
@@ -137,7 +137,7 @@ in
               }
               {
                 label = "  Logout";
-                command = "hyprctl dispatch exit 0";
+                command = "hyprctl dispatch 'hl.dsp.exit()'";
               }
               {
                 label = "  Lock";

@@ -3,6 +3,7 @@
     ./kitty
     ./hyprland
     ./firefox
+    ./zen
     ./rofi
     ./tmux
     ./misc

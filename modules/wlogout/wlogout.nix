@@ -1,4 +1,5 @@
-_: {
+{ config, ... }:
+{
   programs.wlogout = {
     enable = true;
     layout = [
@@ -16,7 +17,7 @@ _: {
       }
       {
         label = "logout";
-        action = "sleep 1; hyprctl dispatch exit";
+        action = "sleep 1; hyprctl dispatch 'hl.dsp.exit()'";
         text = "Exit";
         keybind = "e";
       }
@@ -40,7 +41,7 @@ _: {
       }
     ];
     style = ''
-      @import url("./colors-waybar.css");
+      @import url("file://${config.xdg.cacheHome}/matugen/colors.css");
 
       * {
         font-family: "JetBrainsMono NF", FontAwesome, sans-serif;
@@ -58,16 +59,16 @@ _: {
         background-size: 15%;
         border-style: solid;
         background-color: alpha(@background, 0.3);
-        border: 3px solid @foreground;
+        border: 3px solid @outline_variant;
         box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
       }
-      button:focus,
-      button:active,
-      button:hover {
-        color: @color2;
-        background-color: alpha(@background, 0.5);
-        border: 3px solid @color2;
-      }
+      /* each action gets its own wallpaper color on hover */
+      #lock:focus, #lock:hover { background-color: alpha(@primary_container, 0.6); border-color: @primary; }
+      #logout:focus, #logout:hover { background-color: alpha(@secondary_container, 0.6); border-color: @secondary; }
+      #suspend:focus, #suspend:hover { background-color: alpha(@tertiary_container, 0.6); border-color: @tertiary; }
+      #hibernate:focus, #hibernate:hover { background-color: alpha(@blue_container, 0.6); border-color: @blue; }
+      #reboot:focus, #reboot:hover { background-color: alpha(@yellow_container, 0.6); border-color: @yellow; }
+      #shutdown:focus, #shutdown:hover { background-color: alpha(@error_container, 0.6); border-color: @error; }
       #logout {
         margin: 10px;
         border-radius: 20px;
@@ -106,6 +107,4 @@ _: {
     recursive = true;
   };
 
-  # Note: colors.css is managed by set-wallpaper.sh script which copies from pywal cache
-  # It cannot be managed by home-manager due to pure evaluation restrictions
 }
