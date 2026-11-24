@@ -69,7 +69,7 @@ in
         border_size = 2,
       },
       decoration = {
-        active_opacity = 0.98,
+        active_opacity = 1.0,
         inactive_opacity = 0.80,
         fullscreen_opacity = 1.0,
         rounding = 0,

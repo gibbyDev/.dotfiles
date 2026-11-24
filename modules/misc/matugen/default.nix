@@ -39,6 +39,9 @@ let
       rofi = template "colors.rasi" "${out}/colors.rasi" { };
       # Imported by Zen's userChrome.css (modules/zen); applies on Zen's next start
       zen = template "zen.css" "${out}/zen.css" { };
+      # Login screen: the user owns /var/lib/sddm-theme (system/desktop.nix) and the theme
+      # reads this file from there. set-wallpaper.sh copies the wallpaper next to it.
+      sddm = template "sddm.conf" "/var/lib/sddm-theme/theme.conf.user" { };
       # The terminal stays on the calmer tonal-spot scheme whatever set-wallpaper.sh
       # picks for the UI, so text colors stay easy to read.
       kitty = template "kitty.conf" "${out}/kitty.conf" {

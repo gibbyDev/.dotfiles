@@ -17,6 +17,7 @@ let
       modules = [
         inputs.home-manager.nixosModules.home-manager
         inputs.sops-nix.nixosModules.sops
+        inputs.punktfunk.nixosModules.default
         ../system
         ../hosts/${hostName}/configuration.nix
         {

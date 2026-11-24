@@ -5,7 +5,15 @@
   ...
 }:
 let
-  loginTheme = pkgs.sddm-astronaut.override { embeddedTheme = config.my.loginTheme; };
+  # sddm-astronaut layers Themes/<variant>.conf.user over the variant's config. Point it at
+  # /var/lib/sddm-theme so the wallpaper and matugen colors can change without a rebuild.
+  loginTheme = (pkgs.sddm-astronaut.override { embeddedTheme = config.my.loginTheme; }).overrideAttrs (old: {
+    postInstall = (old.postInstall or "") + ''
+      themes=$out/share/sddm/themes/sddm-astronaut-theme/Themes
+      chmod u+w $themes
+      ln -sf /var/lib/sddm-theme/theme.conf.user $themes/${config.my.loginTheme}.conf.user
+    '';
+  });
 in
 {
   options.my.loginTheme = lib.mkOption {
@@ -21,6 +29,9 @@ in
 
   config = {
     programs.hyprland.enable = true;
+
+    # Written by the user's set-wallpaper.sh; read by the login screen (user sddm)
+    systemd.tmpfiles.rules = [ "d /var/lib/sddm-theme 0755 ${config.my.username} users -" ];
 
     services = {
       displayManager = {

@@ -26,16 +26,16 @@
   --zen-themed-toolbar-bg-transparent: {{colors.surface.default.hex}} !important;
 }
 
-/* Window background behind the sidebar and pages: a gradient between three wallpaper
-   colors, in place of Zen's per-workspace gradient. Zen sets these inline on its two
-   background elements, so they're overridden there rather than on :root. */
+/* Window background behind the sidebar and pages: the current wallpaper under a tint of
+   its own surface color, in place of Zen's per-workspace gradient. Zen sets these inline
+   on its two background elements, so they're overridden there rather than on :root. */
 .zen-browser-generic-background {
-  --zen-main-browser-background: linear-gradient(
-    150deg,
-    {{colors.primary_container.default.hex}} 0%,
-    {{colors.surface_container.default.hex}} 55%,
-    {{colors.tertiary_container.default.hex}} 100%
-  ) !important;
+  --zen-main-browser-background:
+    linear-gradient(
+      color-mix(in srgb, {{colors.surface.default.hex}} 72%, transparent),
+      color-mix(in srgb, {{colors.surface.default.hex}} 72%, transparent)
+    ),
+    url("file://{{image}}") center / cover no-repeat !important;
   --zen-main-browser-background-toolbar: var(--zen-main-browser-background) !important;
   --zen-main-browser-background-old: var(--zen-main-browser-background) !important;
   --zen-main-browser-background-toolbar-old: var(--zen-main-browser-background) !important;

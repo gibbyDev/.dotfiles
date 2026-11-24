@@ -30,6 +30,10 @@
       url = "github:ryoppippi/nix-claude-code";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Remote desktop streaming (client for reaching a Windows/Linux host). Its nixpkgs is left
+    # alone on purpose: following ours would not break anything, but the module builds the
+    # client against the system nixpkgs either way.
+    punktfunk.url = "git+https://git.unom.io/unom/punktfunk?ref=nix-stable";
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";
       inputs.nixpkgs.follows = "nixpkgs";

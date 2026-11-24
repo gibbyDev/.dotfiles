@@ -121,9 +121,17 @@ set_wallpaper() {
     # Change wallpaper using awww
     awww img "$wallpaper" --transition-type random
 
+    # Stable path to the current wallpaper for the browsers' new tab pages, and a copy the
+    # login screen can read (its theme config is written by matugen next)
+    mkdir -p "$HOME/.cache/matugen"
+    ln -sfn "$wallpaper" "$HOME/.cache/matugen/wallpaper"
+    if [[ -d /var/lib/sddm-theme ]]; then
+        cp -f "$wallpaper" /var/lib/sddm-theme/background 2>/dev/null || true
+    fi
+
     # Build a color scheme from the wallpaper and render every template in
     # ~/.config/matugen/config.toml (see modules/misc/matugen). Kitty reloads itself.
-    matugen image "$wallpaper" --mode dark --type "$MATUGEN_SCHEME"
+    matugen image "$wallpaper" --mode dark --type "$MATUGEN_SCHEME" --continue-on-error
 
     # Generate posting theme from the new colors
     generate_posting_theme

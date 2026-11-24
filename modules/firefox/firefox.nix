@@ -1,7 +1,7 @@
-{ pkgs, lib, ... }:
+{ config, pkgs, lib, ... }:
 
 let
-  shared = import ./shared.nix { inherit pkgs lib; };
+  shared = import ./shared.nix { inherit config pkgs lib; };
 in
 {
   programs.firefox = {
@@ -815,7 +815,7 @@ in
           animation: buttonPress 0.15s ease-out !important;
         }
       '';
-      userContent = ''
+      userContent = shared.userContent + ''
                 /* ===================================================================
            LATIN ACCENT - FIREFOX TRANSPARENT THEME
            Made with cariño by Acercandr0

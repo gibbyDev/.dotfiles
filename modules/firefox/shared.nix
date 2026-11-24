@@ -1,6 +1,6 @@
 # Settings shared by Firefox (./firefox.nix) and Zen (../zen). Both browsers are built on
 # Home Manager's Firefox module, so the same profile, policies and native hosts work in each.
-{ pkgs, lib }:
+{ config, pkgs, lib }:
 let
   addons = with pkgs.nur.repos.rycee.firefox-addons; [
     lastpass-password-manager
@@ -41,6 +41,17 @@ let
 in
 {
   nativeMessagingHosts = [ pywalfoxHost ];
+
+  # New tab page (Bonjourr) background: the wallpaper set-wallpaper.sh chose last.
+  # ~/.cache/matugen/wallpaper is a symlink it updates.
+  userContent = ''
+    @-moz-document url-prefix("moz-extension://") {
+      #background-media .background-image {
+        background-image: url("file://${config.xdg.cacheHome}/matugen/wallpaper") !important;
+        background-size: cover !important;
+      }
+    }
+  '';
 
   # Installed by policy rather than dropped into the profile: the browser can't remove
   # them, and they come back if the profile is reset.

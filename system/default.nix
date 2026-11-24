@@ -4,6 +4,7 @@
     ./base.nix
     ./desktop.nix
     ./packages.nix
+    ./remote-desktop.nix
     ./secrets.nix
     ./ssh.nix
     ./users.nix

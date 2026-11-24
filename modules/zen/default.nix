@@ -9,7 +9,44 @@
   ...
 }:
 let
-  shared = import ../firefox/shared.nix { inherit pkgs lib; };
+  shared = import ../firefox/shared.nix { inherit config pkgs lib; };
+
+  # Zen has no visible bookmarks toolbar, so the same bookmarks also become pinned tabs:
+  # each bookmark folder is a (collapsed) pinned folder. Ids are derived from the path so
+  # they stay the same across rebuilds.
+  mkId =
+    seed:
+    let
+      h = builtins.hashString "md5" seed;
+      at = builtins.substring;
+    in
+    "${at 0 8 h}-${at 8 4 h}-4${at 13 3 h}-8${at 17 3 h}-${at 20 12 h}";
+
+  toPins =
+    parent: items:
+    lib.listToAttrs (
+      lib.imap0 (
+        i: item:
+        let
+          id = mkId "${parent}/${item.name}";
+        in
+        lib.nameValuePair item.name (
+          { inherit id; position = 100 + i; }
+          // (
+            if item ? bookmarks then
+              {
+                editedTitle = true;
+                isFolderCollapsed = true;
+                pins = toPins "${parent}/${item.name}" item.bookmarks;
+              }
+            else
+              { url = item.url; }
+          )
+        )
+      ) items
+    );
+
+  toolbar = lib.findFirst (b: b.toolbar or false) { bookmarks = [ ]; } shared.profile.bookmarks.settings;
 in
 {
   imports = [ inputs.zen-browser.homeModules.beta ];
@@ -19,6 +56,9 @@ in
     inherit (shared) nativeMessagingHosts policies;
 
     profiles.default = shared.profile // {
+      pins = toPins "bookmarks" toolbar.bookmarks;
+      userContent = shared.userContent;
+
       settings = shared.profile.settings // {
         # Zen has no working horizontal tab layout (zen.tabs.vertical = false hides the
         # tabs entirely), so tabs stay in the vertical sidebar. Bookmarks are shared with
