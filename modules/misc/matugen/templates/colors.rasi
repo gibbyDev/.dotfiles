@@ -5,6 +5,8 @@
     background-color:            {{colors.surface.default.hex}};
     border-color:                {{colors.primary.default.hex}};
     separatorcolor:              {{colors.outline_variant.default.hex}};
+    /* surface at 55% opacity, for the wallpaper picker's band (blurred by Hyprland) */
+    translucent-background:      {{colors.surface.default.hex}}8c;
 
     normal-background:           {{colors.surface.default.hex}};
     normal-foreground:           {{colors.on_surface.default.hex}};

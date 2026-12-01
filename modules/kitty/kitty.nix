@@ -11,6 +11,8 @@ _:
 
     settings = {
       confirm_os_window_close = 0;
+      # Otherwise kitty caches "maximized" and opens every new window that way, covering its tiling siblings
+      remember_window_size = false;
       window_padding_width = 10;
       scrollback_lines = 10000;
       enable_audio_bell = false;

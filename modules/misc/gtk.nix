@@ -55,10 +55,12 @@ in
     '';
   };
 
+  # The KDE platform theme reads ~/.config/kdeglobals, which matugen writes from the
+  # wallpaper (modules/misc/matugen), so Dolphin and other Qt apps follow the theme.
   qt = {
     enable = true;
-    platformTheme.name = "gtk3";
-    style.name = "adwaita-dark";
+    platformTheme.name = "kde";
+    style.name = "breeze";
   };
 
   home.pointerCursor = {

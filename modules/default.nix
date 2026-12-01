@@ -12,6 +12,7 @@
     ./waybar
     ./wlogout
     ./yazi
+    ./dolphin
     ./nvim
     ./posting
     ./code

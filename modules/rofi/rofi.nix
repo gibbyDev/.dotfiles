@@ -26,9 +26,9 @@
           transparency: "real";
           fullscreen:   false;
           cursor:       "default";
-          border-color: @foreground;
-          border-width: 2px;
-          background-color: @foreground;
+          border-color: @border-color;
+          border:       2px;
+          background-color: var(translucent-background, @background);
           padding: 0.15em;
       }
 
@@ -37,15 +37,15 @@
           orientation: vertical;
           spacing:     0.5em;
           padding:     0.25em;
-          background-color: @background;
+          background-color: transparent;
       }
 
       // Input bar at top with border
       inputbar {
           enabled: true;
           children: [ "entry" ];
-          background-color: @background;
-          border-color: @foreground;
+          background-color: transparent;
+          border-color: @border-color;
           border-width: 2px;
           padding: 0.4em 0.5em;
       }
@@ -53,7 +53,7 @@
       entry {
           enabled: true;
           text-color: @foreground;
-          background-color: @background;
+          background-color: transparent;
           padding: 0.2em 0.4em;
       }
 
@@ -91,8 +91,8 @@
       element selected.active,
       element selected.focused,
       element hovered {
-          background-color: @foreground;
-          text-color: @background;
+          background-color: @selected-normal-background;
+          text-color: @selected-normal-foreground;
       }
 
       element-icon {
@@ -110,7 +110,7 @@
       // Error messages //
       error-message {
           text-color: @foreground;
-          background-color: @background;
+          background-color: transparent;
       }
 
       textbox {
@@ -119,86 +119,69 @@
       }
     '';
 
+    # Wallpaper picker (set-wallpaper.sh rofi): a full-width see-through band across the
+    # middle of the screen with a centered row of six portrait cards and no file names.
+    # Cards are 160x220 and the row 6*164 + 5*16 = 1064px wide; mainbox's side padding
+    # centers it. set-wallpaper.sh crops the portrait thumbnails.
     "rofi/wallpaper.rasi".text = ''
       configuration {
-          modi:                        "drun";
           show-icons:                  true;
-          drun-display-format:         "{name}";
       }
 
       @theme "~/.cache/matugen/colors.rasi"
 
       window {
-          enabled:                     true;
-          fullscreen:                  false;
           width:                       100%;
+          location:                    center;
+          anchor:                      center;
           transparency:                "real";
-          cursor:                      "default";
-          spacing:                     0px;
-          padding:                     0px;
           border:                      0px;
-          border-radius:               0px;
-          border-color:                transparent;
+          padding:                     0px;
           background-color:            transparent;
       }
 
       mainbox {
-          enabled:                     true;
           children:                    [ "listview" ];
-          background-color:            @background;
+          padding:                     22px calc( 50% - 532px );
+          background-color:            var(translucent-background, @background);
+          border:                      2px 0px;
+          border-color:                @border-color;
       }
 
       listview {
-          enabled:                     true;
           columns:                     6;
           lines:                       1;
-          spacing:                     10px 20px;
-          padding:                     20px 10px;
-          cycle:                       true;
-          dynamic:                     false;
-          scrollbar:                   false;
-          layout:                      vertical;
-          reverse:                     false;
-          fixed-height:                false;
-          height: 40px;
+          spacing:                     16px;
+          flow:                        horizontal;
           fixed-columns:               true;
-          cursor:                      "default";
+          fixed-height:                true;
+          dynamic:                     false;
+          cycle:                       true;
+          scrollbar:                   false;
           background-color:            transparent;
-          text-color:                  transparent;
       }
 
       element {
-          enabled:                     true;
-          orientation:                 horizontal;
-          spacing:                     0px;
-          padding:                     4px;
-          border-radius:               4px;
+          orientation:                 vertical;
+          padding:                     2px;
+          border-radius:               3px;
           cursor:                      pointer;
           background-color:            transparent;
-          text-color:                  transparent;
-      }
-
-      @media(max-aspect-ratio: 1.8) {
-          element {
-              orientation:             vertical;
-          }
       }
 
       element selected.normal {
-          background-color:            @foreground;
-          text-color:                  transparent;
+          background-color:            @border-color;
       }
 
       element-icon {
-          size:                        50%;
-              border-radius:				 4px;
+          size:                        160px 220px;
+          border-radius:               2px;
           cursor:                      inherit;
           background-color:            transparent;
-          text-color:                  transparent;
       }
 
       element-text {
-        enabled: false;
+          enabled:                     false;
       }
     '';
 
@@ -220,9 +203,9 @@
           fullscreen: false;
           enabled: true;
           border-radius: 8px;
-          border-color: @foreground;
-          border-width: 2px;
-          background-color: @background;
+          border-color: @border-color;
+          border: 2px;
+          background-color: var(translucent-background, @background);
           padding: 0.5em;
       }
 
@@ -230,14 +213,14 @@
           orientation: vertical;
           spacing: 0.5em;
           padding: 0.5em;
-          background-color: @background;
+          background-color: transparent;
       }
 
       inputbar {
           enabled: true;
           children: [ "entry" ];
-          background-color: @background;
-          border-color: @foreground;
+          background-color: transparent;
+          border-color: @border-color;
           border-width: 2px;
           border-radius: 4px;
           padding: 0.4em 0.5em;
@@ -247,7 +230,7 @@
       entry {
           enabled: true;
           text-color: @foreground;
-          background-color: @background;
+          background-color: transparent;
           placeholder: "Search networks...";
           placeholder-color: @normal-background;
       }
@@ -281,8 +264,8 @@
       }
 
       element selected {
-          background-color: @foreground;
-          text-color: @background;
+          background-color: @selected-normal-background;
+          text-color: @selected-normal-foreground;
       }
 
       element-text {
@@ -299,7 +282,7 @@
 
       textbox {
           text-color: @foreground;
-          background-color: @background;
+          background-color: transparent;
           padding: 0.5em;
           border-radius: 4px;
       }
@@ -315,7 +298,7 @@
       }
 
       * {
-        background-color: @background;
+        background-color: transparent;
         text-color: @foreground;
       }
 
@@ -324,7 +307,8 @@
         width: 100%;
         height: 100%;
         font: "UW Ttyp0 10";
-        background-color: @background;
+        background-color: var(translucent-background, @background);
+        transparency: "real";
       }
 
       prompt { enabled: false; }

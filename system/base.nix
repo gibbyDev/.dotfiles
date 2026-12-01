@@ -12,6 +12,10 @@
 
   networking.networkmanager.enable = true;
 
+  # Lets generic-linux binaries run, e.g. the claude binary Claude Desktop downloads
+  # into ~/.config/Claude/claude-code
+  programs.nix-ld.enable = true;
+
   time.timeZone = "America/Detroit";
 
   i18n = {

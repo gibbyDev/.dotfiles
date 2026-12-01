@@ -9,7 +9,6 @@ let
     ublock-origin
     sponsorblock
     darkreader
-    tridactyl
     youtube-shorts-block
     bonjourr-startpage
   ];
@@ -96,7 +95,19 @@ in
                 {
                   name = "Servers";
                   bookmarks = [
-                    {
+                   {
+                      name = "proxmox";
+                      url = "http://192.168.1.250:8006";
+                   }
+                   {
+                      name = "pi-hole";
+                      url = "http://192.168.1.2/admin";
+                   }
+                   {
+                      name = "home assistant";
+                      url = "http://192.168.1.70:8123";
+                   }
+                   {
                       name = "8080";
                       url = "http://localhost:8080";
                     }
@@ -159,10 +170,10 @@ in
             }
 
             # You can still mix in loose bookmarks if you want
-            {
-              name = "Search";
-              url = "https://duckduckgo.com";
-            }
+            # {
+            #   name = "Search";
+            #   url = "https://duckduckgo.com";
+            # }
           ];
         }
       ];

@@ -8,6 +8,19 @@ let
   home = config.home.homeDirectory;
   out = "${config.xdg.cacheHome}/matugen";
 
+  papirusFolders = pkgs.writeShellApplication {
+    name = "papirus-matugen-folders";
+    runtimeInputs = with pkgs; [
+      coreutils
+      gnugrep
+      gnused
+      dbus
+    ];
+    text = builtins.replaceStrings [ "@papirus@" ] [ "${pkgs.papirus-icon-theme}" ] (
+      builtins.readFile ./papirus-folders.sh
+    );
+  };
+
   template = name: output: extra: {
     input_path = "${./templates}/${name}";
     output_path = output;
@@ -57,11 +70,35 @@ let
         post_hook = "cp ${out}/colors-wal.vim ${home}/.config/nvim/colors-wal.vim";
       };
 
+      # Sourced by modules/tmux after its plugins; the hook restyles running tmux servers
+      tmux = template "tmux.conf" "${out}/tmux.conf" {
+        type = "SchemeTonalSpot";
+        post_hook = "tmux source-file ${out}/tmux.conf 2>/dev/null || true";
+      };
+
+      # KDE colors for Dolphin and other Qt apps (modules/dolphin, qt settings in
+      # modules/misc/gtk.nix). Running KDE apps restyle on the KGlobalSettings signal.
+      kdeglobals = template "kdeglobals" "${config.xdg.configHome}/kdeglobals" {
+        post_hook = "${pkgs.dbus}/bin/dbus-send --session --type=signal /KGlobalSettings org.kde.KGlobalSettings.notifyChange int32:0 int32:0 || true";
+      };
+      # Same file as a named scheme, so it shows in Dolphin's Settings > Window Color Scheme.
+      # Its hook also rebuilds the Papirus-Matugen icon theme (folders in the theme color),
+      # which kdeglobals selects. Colors are quoted: an unquoted # starts a shell comment.
+      kde-colors = template "kdeglobals" "${config.xdg.dataHome}/color-schemes/Matugen.colors" {
+        post_hook = "${papirusFolders}/bin/papirus-matugen-folders '{{colors.primary.default.hex}}' '{{colors.on_primary.default.hex}}'";
+      };
+
       # pywal-format files for tools that only read ~/.cache/wal: pywalfox (Firefox and
       # Zen), the VS Code "Pywal" theme, posting and dunst. Pywalfox's dark theme uses
       # color0 as background, color10 for icons and color13 for highlights.
       wal-json = template "wal-colors.json" "${config.xdg.cacheHome}/wal/colors.json" { };
       wal-colors = template "wal-colors" "${config.xdg.cacheHome}/wal/colors" { };
+
+      # Vertical gradient (light at the bottom, dark at the top) for cava in the terminal.
+      # ~/.config/cava/config selects it with `theme = 'matugen'`; SIGUSR2 reloads cava.
+      cava = template "cava-theme" "${config.xdg.configHome}/cava/themes/matugen" {
+        post_hook = "pkill -USR2 -x cava || true";
+      };
     };
   };
 in

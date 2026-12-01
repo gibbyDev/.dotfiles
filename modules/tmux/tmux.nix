@@ -93,11 +93,9 @@
       # Create resurrect directory if it doesn't exist
       run-shell 'mkdir -p ~/.local/share/tmux/resurrect'
 
-      # Pywal support - Load AFTER plugins so colors override rose-pine
-      if-shell "test -f ~/.cache/wal/colors-tmux.sh" \
-        "source-file ~/.cache/wal/colors-tmux.sh"
-      # Watch for updates
-      run-shell "while inotifywait -e close_write ~/.cache/wal/colors-tmux.sh 2>/dev/null; do tmux source-file ~/.cache/wal/colors-tmux.sh; done &"
+      # Wallpaper colors from matugen (modules/misc/matugen). Loaded after the plugins so they
+      # override rose-pine; matugen re-sources the file in running servers.
+      source-file -q ~/.cache/matugen/tmux.conf
     '';
   };
 }

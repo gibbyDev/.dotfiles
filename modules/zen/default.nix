@@ -63,12 +63,28 @@ in
         # Zen has no working horizontal tab layout (zen.tabs.vertical = false hides the
         # tabs entirely), so tabs stay in the vertical sidebar. Bookmarks are shared with
         # Firefox through shared.nix and open with Ctrl+B or Ctrl+Shift+O.
+
+        # Lets the window background be see-through, so the 80% opacity in userChrome
+        # below shows the desktop behind Zen (Hyprland keeps the Zen window itself opaque).
+        "zen.widget.linux.transparency" = true;
       };
 
       # Zen's sidebar ignores extension themes, so Pywalfox can't color it. Zen only
       # reads this at startup, so set-wallpaper.sh restarts Zen (scripts/reload-zen.sh).
       userChrome = ''
         @import url("file://${config.xdg.cacheHome}/matugen/zen.css");
+
+        /* Hyprland would also make popups see-through, so Zen's window is opaque there
+           (modules/hyprland) and only the main UI is made 80% opaque here. Popups,
+           extension popups included, live outside this wrapper and stay solid. */
+        #zen-main-app-wrapper {
+          opacity: 0.8;
+        }
+
+        panel,
+        .webextension-popup-browser {
+          --panel-background: var(--arrowpanel-background) !important;
+        }
       '';
     };
   };

@@ -55,6 +55,13 @@ in
       };
     };
 
+    # Bluetooth: BlueZ daemon plus the blueman D-Bus service its manager/applet needs
+    hardware.bluetooth = {
+      enable = true;
+      powerOnBoot = true;
+    };
+    services.blueman.enable = true;
+
     # Virtual webcam
     boot = {
       kernelModules = [ "v4l2loopback" ];

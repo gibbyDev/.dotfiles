@@ -159,10 +159,12 @@ set_wallpaper() {
     # Reload waybar to apply new colors
     pkill -SIGUSR2 waybar 2>/dev/null || true
 
-    # Reload nvim colors if running (ApplyPywalColorscheme comes from the nvim config)
-    if pgrep nvim > /dev/null; then
-        nvim --server /tmp/nvim.pipe --remote-send '<Esc>:lua if ApplyPywalColorscheme then ApplyPywalColorscheme() end<CR>'
-    fi
+    # Reload nvim colors in every running instance (ApplyPywalColorscheme comes from the
+    # nvim config). Each nvim listens on $XDG_RUNTIME_DIR/nvim.<pid>.0 by default.
+    for sock in "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"/nvim.*.0; do
+        [[ -S "$sock" ]] || continue
+        nvim --server "$sock" --remote-expr "luaeval('ApplyPywalColorscheme and ApplyPywalColorscheme()')" >/dev/null 2>&1 || true
+    done
 }
 
 next_wallpaper() {
@@ -178,15 +180,20 @@ prev_wallpaper() {
 }
 select_wallpaper_rofi() {
     local THUMB_DIR="$HOME/.cache/wallpaper-thumbs"
+    mkdir -p "$THUMB_DIR"
 
     local selected=$(
         for wp in "${WALLPAPERS[@]}"; do
             filename="$(basename "$wp")"
             name_no_ext="${filename%.*}"
 
-            thumb=$(find "$THUMB_DIR" -maxdepth 1 -type f -name "${name_no_ext}_*.png" | head -n1)
-
-            [[ -z "$thumb" ]] && thumb="$wp"
+            # Portrait card for the picker (wallpaper.rasi shows 160x220 cards), cropped
+            # from the center. Remade when the wallpaper file is newer than its card.
+            thumb="$THUMB_DIR/${name_no_ext}_card.png"
+            if [[ ! -f "$thumb" || "$wp" -nt "$thumb" ]]; then
+                magick "${wp}[0]" -strip -thumbnail 320x440^ -gravity center \
+                    -extent 320x440 "$thumb" 2>/dev/null || thumb="$wp"
+            fi
 
             # IMPORTANT: real null byte + icon metadata
             printf "%s\0icon\x1f%s\n" "$filename" "$thumb"

@@ -11,8 +11,7 @@
     command = "kitty --class floating-term"
     class = "floating-term"
     size = "60% 60%"
-    position = "center"
-    on_open = "move cursor 0 0"
+    position = "20% 20%"
     lazy = true
   '';
 }
