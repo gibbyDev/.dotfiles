@@ -8,7 +8,6 @@
     ./gtk.nix
     ./obs-studio.nix
     ./obsidian.nix
-    ./opsviewer.nix
     ./packages.nix
     ./pipewire.nix
     ./matugen
