@@ -19,5 +19,6 @@
     ./claude
     ./fastfetch
     ./android
+    ./windows-vm
   ];
 }

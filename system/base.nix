@@ -10,7 +10,18 @@
     efi.canTouchEfiVariables = true;
   };
 
-  networking.networkmanager.enable = true;
+  networking = {
+    networkmanager = {
+      enable = true;
+      # Don't let NetworkManager overwrite resolv.conf with DHCP-provided DNS
+      dns = "none";
+    };
+    # Primary first, backup second
+    nameservers = [
+      "10.0.0.150"
+      "1.1.1.1"
+    ];
+  };
 
   # Lets generic-linux binaries run, e.g. the claude binary Claude Desktop downloads
   # into ~/.config/Claude/claude-code

@@ -166,6 +166,7 @@ in
     bind(keys(mod, "B"), "Apps: Toggle the status bar", exec("sh -c 'systemctl --user is-active waybar && systemctl --user stop waybar || systemctl --user start waybar'"))
     bind(keys(mod, "K"), "Apps: Show this keybind list", exec(bin .. "keybinds_hint.sh"))
     bind(keys(mod, alt, "A"), "Apps: Android emulator", exec("android-emulator"))
+    bind(keys(mod, alt, "W"), "Apps: Windows 11 VM", exec("windows-vm"))
     bind(keys(mod, "N"), "Apps: Notification center", exec("swaync-client -t"))
 
     ---------------------------------------------------------------- media & hardware keys

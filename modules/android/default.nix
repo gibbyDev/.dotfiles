@@ -1,3 +1,7 @@
+# Android development: a declarative SDK (androidenv), an emulator that starts from a keybind
+# (SUPER + ALT + A, or `android-emulator`) and Flutter. The SDK lives in the Nix store, so
+# nothing is installed by hand and Gradle must not try to download SDK parts: everything an
+# app builds against has to be listed here.
 {
   config,
   pkgs,
@@ -7,27 +11,97 @@
 
 let
   cfg = config.modules.android;
+
+  api = toString cfg.apiLevel;
+  # Flutter's default compileSdk, so a fresh `flutter create` project builds without changes
+  compileApi = "36";
+  buildTools = "36.0.0";
+
+  androidenv = pkgs.androidenv.override { licenseAccepted = true; };
+
+  sdk = androidenv.composeAndroidPackages {
+    platformVersions = lib.unique [
+      api
+      compileApi
+    ];
+    buildToolsVersions = [ buildTools ];
+    includeEmulator = true;
+    includeSystemImages = true;
+    systemImageTypes = [ "google_apis" ];
+    abiVersions = [ "x86_64" ];
+    # Gradle asks for the NDK Flutter pins even when the app has no native code
+    includeNDK = true;
+    ndkVersions = [ "28.2.13676358" ];
+    includeCmake = false;
+  };
+  sdkRoot = "${sdk.androidsdk}/libexec/android-sdk";
+
+  android-emulator = pkgs.writeShellApplication {
+    name = "android-emulator";
+    runtimeInputs = with pkgs; [
+      coreutils
+      gnugrep
+      libnotify
+      jdk21
+    ];
+    text = ''
+      # android-emulator [name] [api level]: start an emulator (creating its AVD on first use)
+      # and tell me when it has booted. Safe to run from a keybind: it does not need a terminal.
+      export ANDROID_HOME=${sdkRoot}
+      export ANDROID_SDK_ROOT=${sdkRoot}
+      export ANDROID_USER_HOME="$HOME/.android"
+      export ANDROID_AVD_HOME="$HOME/.android/avd"
+      # The emulator's own Qt has no Wayland plugin, so it runs through XWayland
+      export QT_QPA_PLATFORM=xcb
+      PATH=${sdk.androidsdk}/bin:$PATH
+
+      level=''${2:-${api}}
+      name=''${1:-pixel-api-$level}
+      log="$HOME/.cache/android-emulator.log"
+      mkdir -p "$ANDROID_AVD_HOME" "$(dirname "$log")"
+
+      if adb devices | grep -q '^emulator-'; then
+        notify-send "Android emulator" "One is already running"
+        exit 0
+      fi
+
+      if [ ! -d "$ANDROID_AVD_HOME/$name.avd" ]; then
+        notify-send "Android emulator" "Creating $name (API $level)"
+        echo no | avdmanager create avd \
+          --name "$name" \
+          --package "system-images;android-$level;google_apis;x86_64" \
+          --device pixel_6 >"$log" 2>&1 || {
+          notify-send -u critical "Android emulator" "Could not create $name, see $log"
+          exit 1
+        }
+      fi
+
+      # -no-snapshot-save: always cold boot to a clean state
+      setsid emulator -avd "$name" -gpu host -no-snapshot-save -no-boot-anim >>"$log" 2>&1 &
+
+      notify-send "Android emulator" "Starting $name"
+      adb wait-for-device
+      until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do
+        sleep 2
+      done
+      notify-send "Android emulator" "$name is ready, run flutter run"
+    '';
+  };
 in
 {
   options.modules.android = {
-    enable = lib.mkEnableOption "Android development environment with emulator support";
-
-    enableEmulator = lib.mkOption {
-      type = lib.types.bool;
-      default = true;
-      description = "Enable Android emulator for testing Flutter and Android apps";
-    };
+    enable = lib.mkEnableOption "Android SDK, emulator and Flutter";
 
     apiLevel = lib.mkOption {
       type = lib.types.int;
-      default = 34;
-      description = "Default Android API level for the emulator";
+      default = 36;
+      description = "Android API level of the emulator's system image.";
     };
 
     enableFlutterSupport = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Enable Flutter SDK and related tools";
+      description = "Install the Flutter SDK, configured to build against this Android SDK.";
     };
   };
 
@@ -36,158 +110,20 @@ in
       packages =
         with pkgs;
         [
-          # Android Studio Full with FHS environment (recommended for NixOS)
-          # This includes SDK, emulator, and all necessary tools
-          android-studio-full
-
-          # Core Android command-line tools
-          android-tools
-
-          # Build and compilation tools
-          gradle
-          maven
-          ninja
-          cmake
-          gnumake
-          pkg-config
-
-          # Java/Kotlin development
-          jdk
+          android-emulator
+          android-tools # adb, fastboot
+          scrcpy # mirror and control a phone or the emulator
           jdk21
-          kotlin
-
-          # Additional Android tools
-          scrcpy # Screen sharing for Android devices
-          apksigner # Sign APKs
         ]
-        ++ lib.optionals cfg.enableFlutterSupport [
-          flutter
-          fvm
-        ];
+        ++ lib.optionals cfg.enableFlutterSupport [ flutter ];
 
-      # Environment variables for Android development
       sessionVariables = {
-        ANDROID_HOME = "$HOME/.android";
-        ANDROID_SDK_ROOT = "$HOME/Android/Sdk";
+        ANDROID_HOME = sdkRoot;
+        ANDROID_SDK_ROOT = sdkRoot;
         ANDROID_USER_HOME = "$HOME/.android";
-        JAVA_HOME = "${pkgs.jdk}/lib/openjdk";
-        # For Flutter development
-        ANDROID_JAVA_HOME = "${pkgs.jdk}";
-      };
-
-      # Create a script to launch the Android emulator
-      # Note: This works with the NixOS androidenv setup
-      file = {
-        ".local/share/bin/android-emulator" = lib.mkIf cfg.enableEmulator {
-          executable = true;
-          text = ''
-            #!/usr/bin/env bash
-            # Android Emulator launcher script for NixOS
-            # Uses android-studio-full's built-in tools
-
-            set -e
-
-            EMULATOR_NAME="''${1:-flutter-dev}"
-            API_LEVEL="''${2:-${toString cfg.apiLevel}}"
-
-            echo "Starting Android Emulator: $EMULATOR_NAME (API $API_LEVEL)"
-
-            # Check if AVD exists, if not create it
-            if ! grep -q "^[^#]*name=$EMULATOR_NAME" ~/.android/avd/devices.txt 2>/dev/null; then
-              echo "Creating AVD: $EMULATOR_NAME..."
-              
-              # Try using avdmanager from Android Studio
-              if command -v avdmanager &> /dev/null; then
-                echo "no" | avdmanager create avd \
-                  --name "$EMULATOR_NAME" \
-                  --package "system-images;android-$API_LEVEL;google_apis;x86_64" \
-                  --device "pixel_6" \
-                  --force 2>&1 || {
-                    echo "Error: Could not create AVD"
-                    echo "Try running: android-studio to set up SDK from the IDE"
-                    exit 1
-                  }
-              else
-                echo "Error: avdmanager not found"
-                echo "Please open Android Studio and complete the SDK setup:"
-                echo "  android-studio"
-                echo ""
-                echo "Then use SDK Manager to download system images for API $API_LEVEL"
-                exit 1
-              fi
-            fi
-
-            # Launch emulator with optimizations for NixOS
-            emulator -avd "$EMULATOR_NAME" \
-              -memory 2048 \
-              -partition-size 4096 \
-              -dns-server 8.8.8.8 \
-              -no-snapshot-load \
-              -no-snapshot-save \
-              -gpu auto \
-              -no-boot-anim \
-              &
-
-            EMULATOR_PID=$!
-            echo "Emulator starting in background (PID: $EMULATOR_PID)"
-            echo "Waiting for boot..."
-
-            # Wait for emulator to boot
-            for i in {1..90}; do
-              if adb shell getprop sys.boot_completed 2>/dev/null | grep -q "1"; then
-                echo "✓ Emulator fully booted!"
-                exit 0
-              fi
-              echo -n "."
-              sleep 2
-            done
-
-            echo ""
-            echo "⚠ Timeout waiting for emulator to boot"
-            exit 1
-          '';
-        };
-
-        # Create a setup script to initialize Android environment on first use
-        ".local/share/bin/android-setup" = {
-          executable = true;
-          text = ''
-            #!/usr/bin/env bash
-            # One-time setup script for Android development on NixOS
-
-            echo "Setting up Android development environment..."
-            echo ""
-
-            # Check if sdkmanager is available
-            if ! command -v sdkmanager &> /dev/null; then
-              echo "Warning: sdkmanager not found in PATH"
-              echo "This is normal on NixOS. You'll need to use Android Studio to manage SDKs."
-              echo ""
-              echo "Opening Android Studio for SDK setup..."
-              android-studio &
-              echo ""
-              echo "In Android Studio:"
-              echo "  1. Go to Tools → SDK Manager"
-              echo "  2. Select API levels you want to download"
-              echo "  3. Click 'Apply' and 'OK'"
-              echo "  4. Close Android Studio when done"
-              exit 0
-            fi
-
-            # Accept Android licenses
-            echo "Accepting Android licenses..."
-            yes | sdkmanager --licenses 2>&1 | tail -10
-
-            echo ""
-            echo "✓ Android environment setup complete!"
-            echo ""
-            echo "Next steps:"
-            echo "  1. Run: android-emulator (to create and start emulator)"
-            echo "  2. For Flutter: flutter doctor"
-            echo "  3. For Android Studio: android-studio"
-            echo ""
-          '';
-        };
+        JAVA_HOME = "${pkgs.jdk21}";
+        # Gradle's own aapt2 is a generic Linux binary that cannot run on NixOS
+        GRADLE_OPTS = "-Dorg.gradle.project.android.aapt2FromMavenOverride=${sdkRoot}/build-tools/${buildTools}/aapt2";
       };
     };
   };

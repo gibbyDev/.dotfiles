@@ -128,7 +128,7 @@
             gradle
           ];
           shellHook = ''
-            export ANDROID_HOME="$HOME/Android/Sdk"
+            export ANDROID_HOME="''${ANDROID_HOME:-$HOME/Android/Sdk}"
             export ANDROID_SDK_ROOT="$ANDROID_HOME"
 
             echo "Flutter dev shell ready"
