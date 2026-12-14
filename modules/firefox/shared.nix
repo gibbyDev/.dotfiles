@@ -3,7 +3,6 @@
 { config, pkgs, lib }:
 let
   addons = with pkgs.nur.repos.rycee.firefox-addons; [
-    lastpass-password-manager
     pywalfox
     vimium
     ublock-origin
@@ -15,7 +14,6 @@ let
 
   # Extensions pinned to the toolbar; the rest go in the extensions menu
   pinned = [
-    "support@lastpass.com"
     "pywalfox@frewacom.org"
     "uBlock0@raymondhill.net"
     "addon@darkreader.org"

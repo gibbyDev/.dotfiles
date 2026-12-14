@@ -10,6 +10,7 @@
     ./swaync
     ./opencode
     ./waybar
+    ./dock
     ./wlogout
     ./yazi
     ./dolphin

@@ -24,6 +24,7 @@
           v = "nvim .";
           c = "clear";
           z = "zoxide";
+          vl = "nvim +\"'0\"";
           op = "opencode .";
           ff = "fastfetch";
           gs = "git status";

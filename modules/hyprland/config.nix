@@ -52,6 +52,25 @@ in
     load_optional(home .. "/.config/hypr/monitors.lua")
     load_optional(home .. "/.config/hypr/workspaces.lua")
 
+    -- Lid switch: closing the lid turns the laptop panel off (only when an external monitor
+    -- is attached) and Hyprland moves its workspaces to the remaining monitor. Opening the
+    -- lid re-applies the nwg-displays layout, which brings the panel and its workspaces back.
+    local laptop = "eDP-1"
+    local function has_external()
+      local ok, mons = pcall(hl.get_monitors)
+      if not ok or not mons then return false end
+      for _, m in ipairs(mons) do
+        if m.name ~= laptop then return true end
+      end
+      return false
+    end
+    bind("switch:on:Lid Switch", "Lid: Closed, disable the laptop screen when docked", function()
+      if has_external() then hl.monitor({ output = laptop, disabled = true }) end
+    end, { locked = true })
+    bind("switch:off:Lid Switch", "Lid: Opened, re-enable the laptop screen", function()
+      load_optional(home .. "/.config/hypr/monitors.lua")
+    end, { locked = true })
+
     ---------------------------------------------------------------- options
     hl.config({
       input = {
@@ -164,6 +183,7 @@ in
     bind(keys(mod, "V"), "Apps: Clipboard history", exec(home .. "/.dotfiles/scripts/cliphist-paste.sh"))
     bind(keys("CTRL", "SHIFT", "Escape"), "Apps: System monitor (btop)", exec("kitty -e btop -t"))
     bind(keys(mod, "B"), "Apps: Toggle the status bar", exec("sh -c 'systemctl --user is-active waybar && systemctl --user stop waybar || systemctl --user start waybar'"))
+    bind(keys(mod, "SHIFT", "B"), "Apps: Toggle the app dock", exec("sh -c 'systemctl --user is-active nwg-dock && systemctl --user stop nwg-dock || systemctl --user start nwg-dock'"))
     bind(keys(mod, "K"), "Apps: Show this keybind list", exec(bin .. "keybinds_hint.sh"))
     bind(keys(mod, alt, "A"), "Apps: Android emulator", exec("android-emulator"))
     bind(keys(mod, alt, "W"), "Apps: Windows 11 VM", exec("windows-vm"))

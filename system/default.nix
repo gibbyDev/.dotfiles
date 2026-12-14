@@ -3,6 +3,7 @@
   imports = [
     ./base.nix
     ./desktop.nix
+    ./opsagent.nix
     ./packages.nix
     ./remote-desktop.nix
     ./secrets.nix
