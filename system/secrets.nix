@@ -5,6 +5,7 @@
 #   secrets/git-credentials  read-only git credential store
 #   secrets/home/<path>      linked to ~/<path> (SSH key, gh login, ...)
 #   secrets/vpn/<name>.ovpn  systemd service openvpn-<name>, plus optional <name>.auth
+#   secrets/misc/<name>      /run/secrets/misc/<name>, readable by you (mail passwords, API tokens)
 { config, lib, ... }:
 let
   inherit (config.my) username;
@@ -23,6 +24,7 @@ let
     );
 
   homeFiles = filesIn "home";
+  miscFiles = filesIn "misc";
   vpnNames = map (lib.removeSuffix ".ovpn") (lib.filter (lib.hasSuffix ".ovpn") (filesIn "vpn"));
 
   secret = name: attrs: {
@@ -43,6 +45,7 @@ in
       lib.optional (has "password-hash") (secret "password-hash" { neededForUsers = true; })
       ++ lib.optional (has "git-credentials") (userSecret "git-credentials")
       ++ map (f: userSecret "home/${f}") homeFiles
+      ++ map (f: userSecret "misc/${f}") miscFiles
       ++ map (n: secret "vpn/${n}.ovpn" { }) vpnNames
       ++ map (n: secret "vpn/${n}.auth" { }) (lib.filter (n: has "vpn/${n}.auth") vpnNames)
     );

@@ -1,6 +1,6 @@
-# Replace the key below with the public key printed by `age-keygen` (see secrets/README.md).
+# Public age key (the private half lives in ~/.config/sops/age/keys.txt and /var/lib/sops-nix/key.txt).
 keys:
-  - &cody age1replacewithyourpublicagekeyxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+  - &cody age1fkfsm7hvem98ra6nanl0ryl3958fx0smh4lkxsgwa94afqtuqp4qtgykhv
 
 creation_rules:
   - path_regex: ^secrets/

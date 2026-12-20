@@ -8,6 +8,7 @@
     fzf
     lsd
     bat
+    nix-search-tv
     lazygit
     fastfetch
     ffmpeg

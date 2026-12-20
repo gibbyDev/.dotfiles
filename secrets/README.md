@@ -10,11 +10,12 @@ to commit even to a public repo. Each file switches its feature on as soon as it
 | `password-hash`             | your login password (accounts become immutable)           |
 | `git-credentials`           | read-only git credential store (all HTTPS git hosts)      |
 | `home/<path>`               | `~/<path>`, e.g. `home/.ssh/id_ed25519`, `home/.config/gh/hosts.yml` |
+| `misc/<name>`              | `/run/secrets/misc/<name>`, readable by you (e.g. a Protonmail password) |
 | `vpn/<name>.ovpn`           | `sudo systemctl start openvpn-<name>`                     |
 | `vpn/<name>.auth`           | optional username/password lines for that VPN             |
 | `id_ed25519.pub` (plain)    | `~/.ssh/id_ed25519.pub` and your `authorized_keys`        |
 
-The only thing you carry between machines is the age key. Keep a copy in LastPass:
+The only thing you carry between machines is the age key. Keep a copy somewhere safe (a password manager):
 if you lose it, these files cannot be decrypted.
 
 ## One-time setup (this machine)

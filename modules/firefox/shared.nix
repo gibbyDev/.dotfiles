@@ -10,7 +10,9 @@ let
     darkreader
     youtube-shorts-block
     bonjourr-startpage
-  ];
+  ]
+  # My own extension, once its signed .xpi has been added (see ./opsdocs.nix)
+  ++ lib.optional (builtins.pathExists ./opsdocs.xpi) (import ./opsdocs.nix { inherit pkgs; });
 
   # Extensions pinned to the toolbar; the rest go in the extensions menu
   pinned = [
@@ -90,36 +92,7 @@ in
                   name = "UpWork";
                   url = "https://www.upwork.com/nx/find-work/best-matches";
                 }
-                {
-                  name = "Servers";
-                  bookmarks = [
-                   {
-                      name = "proxmox";
-                      url = "http://192.168.1.250:8006";
-                   }
-                   {
-                      name = "pi-hole";
-                      url = "http://192.168.1.2/admin";
-                   }
-                   {
-                      name = "home assistant";
-                      url = "http://192.168.1.70:8123";
-                   }
-                   {
-                      name = "8080";
-                      url = "http://localhost:8080";
-                    }
-                    {
-                      name = "3000";
-                      url = "http://localhost:3000";
-                    }
-                    {
-                      name = "5000";
-                      url = "http://localhost:5000";
-                    }
-                  ];
-                }
-              ];
+                              ];
             }
             {
               name = "Personal";
@@ -168,6 +141,12 @@ in
             }
 
             # You can still mix in loose bookmarks if you want
+                  bookmarks = [
+                   {
+                      name = "lab";
+                      url = "https://home.opsmastery.tech";
+                   }
+                  ];
             # {
             #   name = "Search";
             #   url = "https://duckduckgo.com";

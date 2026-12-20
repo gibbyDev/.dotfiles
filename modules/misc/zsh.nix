@@ -10,6 +10,10 @@
       autosuggestion.enable = true;
 
       initContent = ''
+        if [[ -z "$TMUX" && -z "$INSIDE_EMACS" && -z "$VSCODE_RESOLVING_ENVIRONMENT" ]]; then
+          exec ${pkgs.tmux}/bin/tmux new-session
+        fi
+
         # Powerlevel10k
         source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
         [[ -f ~/.p10k.zsh ]] && source ~/.p10k.zsh
@@ -19,7 +23,7 @@
       shellAliases =
         lib.mapAttrs (_: lib.mkDefault) {
           ls = "lsd --color=auto";
-          ll = "lsd -lah --color=auto";
+          ll = "lsd -aril --color=auto --tree";
           ".." = "cd ../";
           v = "nvim .";
           c = "clear";
@@ -38,6 +42,13 @@
                 --preview "bat --style=full --color=always --highlight-line {2} {1}" \
                 --preview-window "~4,+{2}+4/3,<80(up)" \
                 --bind "enter:become(nvim +{2} {1})"
+          '';
+          ns = ''
+            nix-search-tv print |
+              fzf --ansi --delimiter '\t' \
+                --preview "nix-search-tv info {1}" \
+                --preview-window "right:60%:wrap" \
+                --bind "enter:become(echo {1})"
           '';
           hmr = "sudo nixos-rebuild switch --flake .#$(hostname)";
           snr = "sudo nixos-rebuild switch --flake .";
