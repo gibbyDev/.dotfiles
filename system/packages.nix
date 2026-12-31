@@ -17,7 +17,8 @@
     go
     pkg-config
     unityhub
-
+    terraform
+    opentofu
     # Desktop
     networkmanagerapplet
     nwg-look

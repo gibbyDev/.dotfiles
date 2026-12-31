@@ -6,6 +6,7 @@
     ./zen
     ./rofi
     ./tmux
+    ./ssh
     ./misc
     ./swaync
     ./opencode
@@ -21,5 +22,6 @@
     ./fastfetch
     ./android
     ./windows-vm
+    ./audio
   ];
 }

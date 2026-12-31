@@ -141,12 +141,10 @@ in
             }
 
             # You can still mix in loose bookmarks if you want
-                  bookmarks = [
-                   {
-                      name = "lab";
-                      url = "https://home.opsmastery.tech";
-                   }
-                  ];
+            {
+              name = "lab";
+              url = "https://home.opsmastery.tech";
+            }
             # {
             #   name = "Search";
             #   url = "https://duckduckgo.com";

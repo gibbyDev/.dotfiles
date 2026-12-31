@@ -10,6 +10,8 @@ to commit even to a public repo. Each file switches its feature on as soon as it
 | `password-hash`             | your login password (accounts become immutable)           |
 | `git-credentials`           | read-only git credential store (all HTTPS git hosts)      |
 | `home/<path>`               | `~/<path>`, e.g. `home/.ssh/id_ed25519`, `home/.config/gh/hosts.yml` |
+| `home/.ssh/keys/<name>`     | `~/.ssh/keys/<name>`, an SSH key for specific servers      |
+| `home/.ssh/config.d/servers`| private `Host` blocks for `sshm` (edit with `sshm edit`)  |
 | `misc/<name>`              | `/run/secrets/misc/<name>`, readable by you (e.g. a Protonmail password) |
 | `vpn/<name>.ovpn`           | `sudo systemctl start openvpn-<name>`                     |
 | `vpn/<name>.auth`           | optional username/password lines for that VPN             |

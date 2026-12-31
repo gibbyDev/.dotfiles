@@ -10,10 +10,10 @@
       autosuggestion.enable = true;
 
       initContent = ''
-        if [[ -z "$TMUX" && -z "$INSIDE_EMACS" && -z "$VSCODE_RESOLVING_ENVIRONMENT" ]]; then
-          exec ${pkgs.tmux}/bin/tmux new-session
-        fi
-
+        # if [[ -z "$TMUX" && -z "$INSIDE_EMACS" && -z "$VSCODE_RESOLVING_ENVIRONMENT" ]]; then
+        #   exec ${pkgs.tmux}/bin/tmux new-session
+        # fi
+        #
         # Powerlevel10k
         source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
         [[ -f ~/.p10k.zsh ]] && source ~/.p10k.zsh

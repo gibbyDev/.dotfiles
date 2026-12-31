@@ -1,6 +1,7 @@
 # NixOS configuration shared by every host.
 {
   imports = [
+    ../modules/audio/system.nix
     ./base.nix
     ./desktop.nix
     ./opsagent.nix
